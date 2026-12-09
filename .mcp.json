@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "avetrion": {
+      "type": "http",
+      "url": "https://avetrion.com/api/mcp",
+      "headers": {
+        "Authorization": "Bearer ${AVETRION_TOKEN}"
+      }
+    }
+  }
+}

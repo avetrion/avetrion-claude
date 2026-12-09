@@ -1,0 +1,26 @@
+{
+  "name": "avetrion",
+  "displayName": "Avetrion Engineering Simulator",
+  "version": "1.0.0",
+  "description": "Design, simulate, tune, and verify control systems, robotics, vehicle dynamics, aerospace, electrical, and multi-domain physical models using Avetrion's cloud simulation engine.",
+  "author": {
+    "name": "Avetrion",
+    "url": "https://avetrion.com"
+  },
+  "homepage": "https://avetrion.com/docs/mcp",
+  "privacyPolicyUrl": "https://avetrion.com/privacy",
+  "icon": ".claude-plugin/icon.png",
+  "license": "MIT",
+  "keywords": [
+    "simulation",
+    "control-systems",
+    "robotics",
+    "modelica",
+    "fmi",
+    "engineering",
+    "pid",
+    "lqr",
+    "mpc",
+    "monte-carlo"
+  ]
+}

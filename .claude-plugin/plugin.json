@@ -7,8 +7,9 @@
     "name": "Avetrion",
     "url": "https://avetrion.com"
   },
-  "homepage": "https://avetrion.com/docs/mcp",
+  "homepage": "https://avetrion.com",
   "privacyPolicyUrl": "https://avetrion.com/privacy",
+  "documentationUrl": "https://avetrion.com/docs",
   "icon": ".claude-plugin/icon.png",
   "license": "MIT",
   "keywords": [

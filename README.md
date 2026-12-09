@@ -23,6 +23,12 @@ Every simulation created or updated through Claude is saved in your Avetrion wor
 2. Open **Profile settings** in the top-right corner of the workspace and create a personal **Access Token** for MCP.
 3. Install the plugin in Claude. When prompted for **Avetrion Access Token**, paste your token — Claude stores it securely in your system keychain via the plugin's `userConfig` setting.
 
+To install in Claude Code (v2.1.275 or later), run this in a session. It adds the `avetrion/avetrion-claude` marketplace and opens the plugin's install details in one step:
+
+```text
+/plugin install avetrion --marketplace avetrion/avetrion-claude
+```
+
 To test locally with Claude Code:
 
 ```bash

@@ -1,0 +1,15 @@
+{
+  "name": "avetrion",
+  "description": "Avetrion Engineering Simulator plugin for Claude",
+  "owner": {
+    "name": "Avetrion",
+    "url": "https://avetrion.com"
+  },
+  "plugins": [
+    {
+      "name": "avetrion",
+      "source": "./",
+      "description": "Design, simulate, tune, and verify control systems, robotics, vehicle dynamics, aerospace, electrical, and multi-domain physical models using Avetrion's cloud simulation engine."
+    }
+  ]
+}

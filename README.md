@@ -4,10 +4,16 @@ Connect Claude directly to [Avetrion](https://avetrion.com), a cloud-based multi
 
 ## What This Plugin Does
 
-This plugin connects Claude to Avetrion's hosted Streamable HTTP MCP server (`https://avetrion.com/api/mcp`) and includes engineering workflow skills for:
+This plugin connects Claude to Avetrion's hosted Streamable HTTP MCP server (`https://avetrion.com/api/mcp`) and bundles eight engineering workflow skills under `skills/`:
 
-* **Building and running simulations (`simulate`)**: Discover blocks and port schemas, assemble and auto-layout block diagrams, validate models, execute simulations in isolated cloud runners, and compute quantitative signal and step-response metrics.
-* **Controller tuning and robustness (`tune-controller`)**: Iteratively tune PID, LQR, MPC, and state-feedback controllers, compare runs quantitatively, verify pass/fail requirements, and run Monte Carlo sensitivity and yield studies.
+* **`simulator-overview`**: Orientation for working with Avetrion via MCP — what the simulator models, how tools are organized by area, and the recommended order of work.
+* **`build-simulation`**: Finding blocks, creating or restructuring block-diagram models, wiring ports correctly, attaching Scopes to record signals, and validating the diagram.
+* **`run-and-tune`**: Executing simulations, choosing solver settings, testing parameter overrides without saving, sweeping parameters over a range, and saving chosen values.
+* **`analyze-results`**: Characterizing a simulation run with signal statistics, step-response metrics, frequency content, level crossings, peaks, requirement checks, Bode plots, and data export.
+* **`compare-runs`**: Comparing two or more runs signal by signal, validating a signal against a reference, and inspecting what differed in parameters or solver settings.
+* **`control-design`**: Designing and tuning feedback controllers (PID and similar), measuring plant dynamics, sweeping against overshoot/settling/steady-state specifications, and verifying robustness.
+* **`monte-carlo`**: Planning, launching, and analyzing Monte Carlo batches — selecting uncertain inputs and distributions, and reading spread, sensitivity, requirement yield, worst cases, and convergence.
+* **`debug-simulation`**: Diagnosing failed, unstable, NaN, empty, or unexpected runs by inspecting errors and logs, checking diagram structure, isolating faulty parts, and resolving numerical issues.
 
 Every simulation created or updated through Claude is saved in your Avetrion workspace and can be inspected, edited, and replayed in 3D in your browser.
 

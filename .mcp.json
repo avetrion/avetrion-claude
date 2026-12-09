@@ -4,7 +4,7 @@
       "type": "http",
       "url": "https://avetrion.com/api/mcp",
       "headers": {
-        "Authorization": "Bearer ${AVETRION_TOKEN}"
+        "Authorization": "Bearer ${user_config.api_token}"
       }
     }
   }

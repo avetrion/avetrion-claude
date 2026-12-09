@@ -21,19 +21,15 @@ Every simulation created or updated through Claude is saved in your Avetrion wor
 
 1. Create a free or paid account at [https://avetrion.com](https://avetrion.com).
 2. Open **Profile settings** in the top-right corner of the workspace and create a personal **Access Token** for MCP.
-3. Export your token in your shell environment before starting Claude:
+3. Install the plugin in Claude. When prompted for **Avetrion Access Token**, paste your token — Claude stores it securely in your system keychain via the plugin's `userConfig` setting.
 
-```bash
-export AVETRION_TOKEN="your_personal_access_token"
-```
-
-4. Test locally with Claude Code:
+To test locally with Claude Code:
 
 ```bash
 claude --plugin-dir ./plugins/avetrion-claude
 ```
 
-Or validate the plugin manifest before submitting to the Official Anthropic Plugin Directory (`https://claude.ai/directory/manage`):
+To validate the plugin manifest before submitting to the Official Anthropic Plugin Directory (`https://claude.ai/directory/manage`):
 
 ```bash
 claude plugin validate ./plugins/avetrion-claude
@@ -47,9 +43,9 @@ claude plugin validate ./plugins/avetrion-claude
 
 ## Data Privacy & Transmission
 
-* **Data transmitted:** When you invoke Avetrion MCP tools, the plugin sends your model diagrams, simulation settings, parameter edits, and analysis requests over HTTPS to `https://avetrion.com/api/mcp`, authenticated with your personal `AVETRION_TOKEN` Bearer token.
+* **Data transmitted:** When you invoke Avetrion MCP tools, the plugin sends your model diagrams, simulation settings, parameter edits, and analysis requests over HTTPS to `https://avetrion.com/api/mcp`, authenticated with your personal Avetrion Access Token (`userConfig.api_token`).
 * **Execution isolation:** Simulations execute inside disposable, non-root sandboxed containers with no outbound internet access.
-* **Account control:** Your diagrams and run artifacts remain scoped to your Avetrion account. You can revoke or rotate your `AVETRION_TOKEN` at any time from your Avetrion Profile settings, and review full privacy details at [https://avetrion.com/privacy](https://avetrion.com/privacy).
+* **Account control:** Your diagrams and run artifacts remain scoped to your Avetrion account. You can revoke or rotate your access token at any time from your Avetrion Profile settings, and review full privacy details at [https://avetrion.com/privacy](https://avetrion.com/privacy).
 * **No local telemetry:** This plugin contains no executable code and collects no local telemetry.
 
 ## Submitting to the Official Anthropic Plugin Directory

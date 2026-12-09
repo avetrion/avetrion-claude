@@ -22,5 +22,13 @@
     "lqr",
     "mpc",
     "monte-carlo"
-  ]
+  ],
+  "userConfig": {
+    "api_token": {
+      "type": "string",
+      "title": "Avetrion Access Token",
+      "description": "Personal access token created in your Avetrion Profile settings at https://avetrion.com.",
+      "sensitive": true
+    }
+  }
 }

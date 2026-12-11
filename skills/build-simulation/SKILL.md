@@ -115,5 +115,5 @@ have plausible ranges?
   code and tells the block's ports.
 - **FMUs**: `register_fmu` uploads one; use it in an `fmi2` or `fmi3` block through its
   `fmu` parameter.
-- **Data files**: `upload_file` returns a `fileRef` for the file parameter of a file
-  block (`csv_file` and the like).
+- **Data files**: a file block (`csv_file` and the like) takes a `fileRef` in its file
+  parameter; the file must already be in the account's storage.

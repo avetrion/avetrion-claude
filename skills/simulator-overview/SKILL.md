@@ -36,7 +36,7 @@ times with uncertain inputs drawn from distributions.
 | Comparing | `compare_runs`, `tabulate_runs`, `compare_signals` |
 | Monte Carlo | `get_monte_carlo_limits`, `list_variable_parameters`, `preview_monte_carlo`, `start_monte_carlo`, `wait_for_monte_carlo`, `get_monte_carlo_batch`, `list_monte_carlo_batches`, `list_monte_carlo_trials`, `cancel_monte_carlo`, `delete_monte_carlo_batch` |
 | Monte Carlo analysis | `monte_carlo_statistics`, `monte_carlo_histogram`, `monte_carlo_envelope`, `monte_carlo_sensitivity`, `monte_carlo_dependence`, `monte_carlo_yield`, `monte_carlo_extremes`, `monte_carlo_convergence`, `get_monte_carlo_trial`, `compare_monte_carlo_batches`, `export_monte_carlo_csv` |
-| Files and code | `upload_file`, `download_file`, `list_fmus`, `get_fmu`, `register_fmu`, `delete_fmu`, `list_firmware`, `register_firmware`, `delete_firmware`, `inspect_mcap`, `inspect_fem_mesh`, `generate_rust_code` |
+| Files and code | `list_fmus`, `get_fmu`, `register_fmu`, `delete_fmu`, `list_firmware`, `register_firmware`, `delete_firmware`, `inspect_mcap`, `inspect_fem_mesh`, `generate_rust_code` |
 
 ## The usual order of work
 

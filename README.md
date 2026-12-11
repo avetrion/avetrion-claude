@@ -1,15 +1,15 @@
 # Avetrion Engineering Simulator — Claude Plugin
 
-Connect Claude directly to [Avetrion], a cloud-based multi-domain engineering simulation platform supporting block diagrams, 16 ODE/DAE solvers, Modelica, FMI 2.0/3.0 co-simulation, robotics, vehicle dynamics, flight dynamics, and Monte Carlo analysis.
+Connect Claude directly to Avetrion, a cloud-based multi-domain engineering simulation platform supporting block diagrams, 16 ODE/DAE solvers, Modelica, FMI 2.0/3.0 co-simulation, robotics, vehicle dynamics, flight dynamics, and Monte Carlo analysis.
 
 ## What This Plugin Does
 
-This plugin connects Claude to Avetrion's hosted Streamable HTTP MCP server and bundles eight engineering workflow skills under `skills/`:
+This plugin connects Claude to Avetrion's hosted simulator and bundles eight engineering workflow skills:
 
 * **`simulator-overview`**: Orientation for working with Avetrion via MCP — what the simulator models, how tools are organized by area, and the recommended order of work.
 * **`build-simulation`**: Finding blocks, creating or restructuring block-diagram models, wiring ports correctly, attaching Scopes to record signals, and validating the diagram.
 * **`run-and-tune`**: Executing simulations, choosing solver settings, testing parameter overrides without saving, sweeping parameters over a range, and saving chosen values.
-* **`analyze-results`**: Characterizing a simulation run with signal statistics, step-response metrics, frequency content, level crossings, peaks, requirement checks, Bode plots, and data export.
+* **`analyze-results`**: Characterizing a simulation run with signal statistics, step-response metrics, frequency content, level crossings, peaks, requirement checks, and Bode plots.
 * **`compare-runs`**: Comparing two or more runs signal by signal, validating a signal against a reference, and inspecting what differed in parameters or solver settings.
 * **`control-design`**: Designing and tuning feedback controllers (PID and similar), measuring plant dynamics, sweeping against overshoot/settling/steady-state specifications, and verifying robustness.
 * **`monte-carlo`**: Planning, launching, and analyzing Monte Carlo batches — selecting uncertain inputs and distributions, and reading spread, sensitivity, requirement yield, worst cases, and convergence.
@@ -25,7 +25,7 @@ Every simulation created or updated through Claude is saved in your Avetrion wor
 
 ## Data Privacy & Transmission
 
-* **Data transmitted:** When you invoke Avetrion MCP tools, the plugin sends your model diagrams, simulation settings, parameter edits, and analysis requests over HTTPS.
-* **Execution isolation:** Simulations execute inside disposable, non-root sandboxed containers with no outbound internet access.
+* **Data transmitted:** When you use the Avetrion tools, your model diagrams, simulation settings, parameter edits, and analysis requests are sent to Avetrion over an encrypted connection.
+* **Execution isolation:** Simulations run in isolated, single-use sandboxes that cannot reach the internet.
 * **Account control:** Your diagrams and run artifacts remain scoped to your Avetrion account.
-* **No local telemetry:** This plugin contains no executable code and collects no local telemetry.
+* **No local telemetry:** This plugin contains only configuration and skill text, and collects no local telemetry.

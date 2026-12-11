@@ -8,6 +8,7 @@
     "url": "https://avetrion.com"
   },
   "homepage": "https://avetrion.com",
+  "privacyPolicyUrl": "https://avetrion.com/privacy",
   "license": "MIT",
   "keywords": [
     "simulation",

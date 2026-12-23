@@ -1,6 +1,6 @@
 # Avetrion Engineering Simulator — Claude Plugin
 
-Connect Claude directly to Avetrion, a cloud-based multi-domain engineering simulation platform supporting block diagrams, 16 ODE/DAE solvers, Modelica, FMI 2.0/3.0 co-simulation, robotics, vehicle dynamics, flight dynamics, and Monte Carlo analysis.
+Connect Claude directly to [Avetrion](https://avetrion.com), a cloud-based multi-domain engineering simulation platform supporting block diagrams, 16 ODE/DAE solvers, Modelica, FMI 2.0/3.0 co-simulation, robotics, vehicle dynamics, flight dynamics, and Monte Carlo analysis.
 
 ## What This Plugin Does
 
@@ -25,7 +25,7 @@ Every simulation created or updated through Claude is saved in your Avetrion wor
 
 ## Data Privacy & Transmission
 
-* **Data transmitted:** When you use the Avetrion tools, your model diagrams, simulation settings, parameter edits, and analysis requests are sent to Avetrion over an encrypted connection.
+* **Data transmitted:** When you use the Avetrion tools, your model diagrams, simulation settings, parameter edits, and analysis requests are sent over an encrypted connection to Avetrion's server at `https://avetrion.com/api/mcp`.
 * **Execution isolation:** Simulations run in isolated, single-use sandboxes that cannot reach the internet.
-* **Account control:** Your diagrams and run artifacts remain scoped to your Avetrion account.
+* **Account control:** Your diagrams and run artifacts remain scoped to your Avetrion account. See the [privacy policy](https://avetrion.com/privacy).
 * **No local telemetry:** This plugin contains only configuration and skill text, and collects no local telemetry.

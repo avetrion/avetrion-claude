@@ -97,7 +97,7 @@ optionally within `tStart`/`tEnd`. Choose the measure the requirement is about:
 | What are the worst cases and what produces them? | `monte_carlo_extremes`, then `get_monte_carlo_trial` |
 | Were there enough trials? | `monte_carlo_convergence` |
 | Did a design change help under uncertainty? | `compare_monte_carlo_batches` |
-| Raw table for further work | `export_monte_carlo_csv`, `list_monte_carlo_trials` |
+| Inputs and status of each trial | `list_monte_carlo_trials` |
 
 Reading them:
 

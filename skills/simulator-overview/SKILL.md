@@ -25,17 +25,17 @@ times with uncertain inputs drawn from distributions.
 
 | Area | Tools |
 |---|---|
-| Session | `get_server_status`, `get_guide` |
+| Session | `get_server_status` |
 | Block library | `list_block_categories`, `search_blocks`, `get_block`, `list_solvers` |
 | Modelica | `search_modelica_library`, `get_modelica_model`, `inspect_modelica` |
-| Simulations | `list_simulations`, `get_simulation`, `create_simulation`, `duplicate_simulation`, `rename_simulation`, `delete_simulation`, `validate_simulation`, `export_simulation`, `import_simulation` |
+| Simulations | `list_simulations`, `get_simulation`, `create_simulation`, `duplicate_simulation`, `rename_simulation`, `delete_simulation`, `validate_simulation` |
 | Organizing | `list_folders`, `create_folder`, `update_folder`, `delete_folder`, `organize_simulation`, `list_shares`, `share_simulation`, `unshare_simulation` |
 | Editing | `edit_simulation` (several changes at once), `add_block`, `remove_block`, `connect_blocks`, `disconnect_blocks`, `set_block_parameters`, `get_block_parameters`, `set_block_label`, `set_simulation_settings`, `auto_layout`, `replace_simulation_graph` |
 | Running | `run_simulation`, `run_unsaved_simulation`, `sweep_parameter`, `list_runs`, `get_run`, `get_run_logs`, `get_run_inputs` |
-| Analysing a run | `signal_statistics`, `get_signal_samples`, `analyze_step_response`, `analyze_spectrum`, `find_crossings`, `find_peaks`, `measure_signals`, `check_requirements`, `get_xy_plot`, `get_analysis_plot`, `export_run_csv` |
+| Analysing a run | `signal_statistics`, `get_signal_samples`, `analyze_step_response`, `analyze_spectrum`, `find_crossings`, `find_peaks`, `measure_signals`, `check_requirements`, `get_xy_plot`, `get_analysis_plot` |
 | Comparing | `compare_runs`, `tabulate_runs`, `compare_signals` |
 | Monte Carlo | `get_monte_carlo_limits`, `list_variable_parameters`, `preview_monte_carlo`, `start_monte_carlo`, `wait_for_monte_carlo`, `get_monte_carlo_batch`, `list_monte_carlo_batches`, `list_monte_carlo_trials`, `cancel_monte_carlo`, `delete_monte_carlo_batch` |
-| Monte Carlo analysis | `monte_carlo_statistics`, `monte_carlo_histogram`, `monte_carlo_envelope`, `monte_carlo_sensitivity`, `monte_carlo_dependence`, `monte_carlo_yield`, `monte_carlo_extremes`, `monte_carlo_convergence`, `get_monte_carlo_trial`, `compare_monte_carlo_batches`, `export_monte_carlo_csv` |
+| Monte Carlo analysis | `monte_carlo_statistics`, `monte_carlo_histogram`, `monte_carlo_envelope`, `monte_carlo_sensitivity`, `monte_carlo_dependence`, `monte_carlo_yield`, `monte_carlo_extremes`, `monte_carlo_convergence`, `get_monte_carlo_trial`, `compare_monte_carlo_batches` |
 | Files and code | `list_fmus`, `get_fmu`, `register_fmu`, `delete_fmu`, `list_firmware`, `register_firmware`, `delete_firmware`, `inspect_mcap`, `inspect_fem_mesh`, `generate_rust_code` |
 
 ## The usual order of work
@@ -53,11 +53,11 @@ times with uncertain inputs drawn from distributions.
    `sweep_parameter` tries a range; `set_block_parameters` makes a value permanent.
 7. For uncertainty and robustness: `start_monte_carlo`, then the `monte_carlo_*` tools.
 
-## Guides for each kind of work
+## Skills for each kind of work
 
-`get_guide` returns these by topic: `build-simulation`, `run-and-tune`,
+This plugin includes a skill for each: `build-simulation`, `run-and-tune`,
 `analyze-results`, `compare-runs`, `monte-carlo`, `debug-simulation`, `control-design`.
-Read the one for the task before starting it.
+Use the one that fits the task.
 
 ## Reporting to the user
 

@@ -113,7 +113,7 @@ have plausible ranges?
 - **Modelica**: `search_modelica_library` and `get_modelica_model` give ready models;
   put the code in the `code` parameter of a `modelica` block. `inspect_modelica` checks
   code and tells the block's ports.
-- **FMUs**: `register_fmu` uploads one; use it in an `fmi2` or `fmi3` block through its
-  `fmu` parameter.
+- **FMUs**: `register_fmu` registers one that is already in the account's storage; use it
+  in an `fmi2` or `fmi3` block through its `fmu` parameter.
 - **Data files**: a file block (`csv_file` and the like) takes a `fileRef` in its file
   parameter; the file must already be in the account's storage.

@@ -75,6 +75,10 @@ returns:
 To sweep one parameter with others held at trial values, pass them in `parameters`:
 `"parameters": [{ "block": "Controller", "param": "kp", "value": 4 }]`.
 
+To search all gains at once, start a study with `method: "controllerTuning"`, the
+requirements as constraints and what to improve as the objective (`design-exploration`
+skill). Sweep first anyway: it shows sensible ranges to search in.
+
 ## 6. Check what the step response hides
 
 - **Control effort**: `measure_signals` with `peakAbs` on the controller output. A real
@@ -93,7 +97,8 @@ A tuning that only works at nominal values is not finished. Vary the plant's unc
 parameters in a Monte Carlo batch (`monte-carlo` guide) and use `monte_carlo_yield` with
 the same requirements: the share of trials that meet them is the robustness of the
 design. `monte_carlo_extremes` on `overshootPercent` shows the worst plants; if they are
-unacceptable, detune (lower `kp`) and compare the two batches.
+unacceptable, detune (lower `kp`) and compare the two batches, or let a
+`robustOptimization` study look for gains that hold up (`design-exploration` skill).
 
 ## 8. Finish
 

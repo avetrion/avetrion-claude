@@ -4,7 +4,7 @@
 
 ## What It Does
 
-The plugin links Claude to Avetrion's hosted simulator and includes eight engineering skills:
+The plugin links Claude to Avetrion's hosted simulator and includes nine engineering skills:
 
 * **Simulator overview**: What the simulator models, how its tools are organized, and the recommended order of work.
 * **Build simulation**: Finding blocks, creating or restructuring block diagrams, wiring ports correctly, recording signals with Scopes, and validating the diagram.
@@ -13,6 +13,7 @@ The plugin links Claude to Avetrion's hosted simulator and includes eight engine
 * **Compare runs**: Comparing two or more results signal by signal, checking a signal against a reference, and finding what differed in the inputs.
 * **Control design**: Designing and tuning feedback controllers (PID and similar), measuring plant dynamics, meeting overshoot, settling-time, and steady-state specifications, and verifying robustness.
 * **Monte Carlo**: Choosing uncertain inputs and distributions, and reading spread, sensitivity, requirement yield, worst cases, and convergence.
+* **Design exploration**: Optimizing several parameters at once, balancing competing goals, screening which parameters matter, fitting a model to measured data, and verifying the recommended design.
 * **Debug simulation**: Diagnosing failed, unstable, empty, or unexpected results by checking errors, logs, and diagram structure.
 
 Every simulation that Claude creates or updates is saved in your Avetrion workspace. You can inspect, edit, and replay it in 3D in your browser.
@@ -22,10 +23,11 @@ Every simulation that Claude creates or updates is saved in your Avetrion worksp
 * "Build a mass-spring-damper system with PID position control, simulate a step response, and report rise time, overshoot, and 2% settling time."
 * "Tune the PID gains to keep overshoot under 5% and settling time under 1.5 s, then compare the baseline and tuned results."
 * "Do a 20-trial Monte Carlo study with 15% mass and damping variation and report requirement yield."
+* "Optimize the PID gains for the shortest settling time with overshoot under 5% and control effort under 10 V, then verify the best design."
 
 ## Data and Privacy
 
-* **What is sent:** When Claude uses the Avetrion tools, your model diagrams, solver choices, parameter edits, and analysis requests go to Avetrion's servers over an encrypted connection.
+* **What is sent:** When Claude uses the Avetrion tools, your model diagrams, solver choices, parameter edits, analysis requests, and any measured data you ask Claude to fit a model to go to Avetrion's servers over an encrypted connection.
 * **Isolation:** Each simulation takes place in an isolated, single-use sandbox that cannot reach the internet.
 * **Your account:** Your diagrams and results stay in your Avetrion account, unless you share them. See the [privacy policy](https://avetrion.com/privacy).
 * **On your computer:** The plugin contains only text and one image. It collects no local telemetry.

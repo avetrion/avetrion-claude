@@ -80,7 +80,9 @@ timeOfMax, timeOfMin, overshootPercent, riseTime, settlingTime, valueAt (with `a
    `tabulate_runs`), and any requirement still not met.
 
 For a run-off between a handful of complete designs, run each and use `tabulate_runs`.
-For robustness to parameter uncertainty, use a Monte Carlo study, not a sweep.
+For robustness to parameter uncertainty, use a Monte Carlo study, not a sweep. When
+several parameters interact, or goals compete, let an optimizer search
+(`design-exploration` skill) instead of sweeping them in turn.
 
 ## Solver settings
 

@@ -131,3 +131,6 @@ conclusion asked for.
 change (tighten the tolerance of the dominant input, or change the design to be less
 sensitive to it). 3. Make the change, run batch B with the same seed and inputs.
 4. `compare_monte_carlo_batches` for the shift, and `monte_carlo_yield` on both.
+
+To have the design searched for instead, use a `robustOptimization` study
+(`design-exploration` skill), then check its design with a batch as above.

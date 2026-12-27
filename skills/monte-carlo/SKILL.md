@@ -5,6 +5,9 @@ description: How to plan, run and analyse a Monte Carlo uncertainty study of an 
 
 # Monte Carlo uncertainty studies (via Design Exploration)
 
+Runs count against the account's allowance. When only a preview or a plan was asked for,
+stop there. Save changes, apply a design or approve one only when the user asks.
+
 Monte Carlo studies run inside the unified Design Exploration & Optimization engine
 (`start_design_exploration` with `method: "monteCarlo"`). In each run the uncertain
 inputs are drawn from their probability distributions, and the recorded signals are kept.
@@ -16,6 +19,7 @@ inputs cause the variation, and what do the worst cases look like.
 - The outcome must be recorded: a Scope on every signal to be judged.
 - Run the simulation once (`run_simulation`) and check it behaves at nominal values.
   A study of a model that is wrong at nominal is wasted.
+- For a preview request, skip the nominal run and stop after `preview_design_exploration`.
 - `list_variable_parameters { simulationId }` lists every numeric parameter with its
   current value, and the recorded signals.
 - `get_design_exploration_config` gives `maxRuns` and `maxParallel` for this account,
@@ -61,7 +65,9 @@ per-input min, max, mean, and std: check the ranges before spending runs.
 {
   "simulationId": "…",
   "method": "monteCarlo",
-  "parameters": [ … ],
+  "parameters": [
+    { "block": "R1", "param": "resistance", "distribution": { "kind": "uniform", "plusMinusPercent": 10 } }
+  ],
   "numRuns": 200,
   "samplingMethod": "lhs",
   "seed": 1
@@ -86,7 +92,8 @@ block for quick studies). `wait_for_design_exploration` blocks until the study f
 
 ## 4. Analyse
 
-Every analysis tool takes one number per run: a `metric` of a `signal` (default `final`),
+Pass the study's `id` as `studyId`, and `runIndex` for a single candidate. The statistics
+take one number per run: a `metric` of a `signal` (default `final`),
 optionally within `tStart`/`tEnd` and optionally restricted to `feasibleOnly: true`.
 Choose the measure the requirement is about: `overshootPercent`, `settlingTime`, `max`,
 `peakAbs`, `rms`, `valueAt` + `atTime`. (Constraints given to `start_design_exploration`

@@ -5,6 +5,9 @@ description: How to calibrate Avetrion simulation parameters to measured CSV tel
 
 # Model calibration, system identification, and validation
 
+Runs count against the account's allowance. When only a preview or a plan was asked for,
+stop there. Save changes, apply a design or approve one only when the user asks.
+
 Calibrating a physics or control model against measured telemetry requires structural
 alignment, parameter identifiability checks, holdout validation against overfitting, and
 multi-metric residual inspection.

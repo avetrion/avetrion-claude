@@ -5,6 +5,9 @@ description: Guide to Design Exploration, Optimization, Calibration, Robust Opti
 
 # Design Exploration and Optimization
 
+Runs count against the account's allowance. When only a preview or a plan was asked for,
+stop there. Save changes, apply a design or approve one only when the user asks.
+
 Use the Design Exploration & Optimization suite to systematically search, optimize,
 calibrate, quantify uncertainty, and verify a saved simulation in parallel.
 
@@ -23,7 +26,9 @@ calibrate, quantify uncertainty, and verify a saved simulation in parallel.
 4. Call `preview_design_exploration` to verify the planned design points, sweep
    combination count, Morris trajectories, or Monte Carlo draws (with per-input drawn
    range/mean/std summaries) without spending run quota.
-   It takes no `fixedParameters`, `settings`, `calibration` or `robust`.
+   Give it the same `fixedParameters`, `settings`, `includeBaseline` and `seed` as the
+   launch, and launch with the seed it returns if you gave none: then the planned points
+   are the ones that run. For a method that searches, they are only its first points. It takes no `calibration` or `robust`.
 5. For deep workflow guidance on specific study families, use the specialist skills:
    `doe-and-surrogates`, `pareto-and-robust-design`, `monte-carlo`, and
    `calibration-and-validation`.
@@ -57,9 +62,11 @@ calibrate, quantify uncertainty, and verify a saved simulation in parallel.
 - **Bounds.** `min` and `max` are needed for every parameter, except in `monteCarlo` with
   a `distribution`.
 - **Budget.** `numRuns` is 16 if not given. `parameterSweep` ignores it and runs the whole
-  grid: 4 parameters at 5 levels are 625 runs. `robustOptimization` runs every candidate
-  once per training scenario. Runs count against the account's allowance: tell the user
-  the size of a large study before starting it.
+  grid: 4 parameters at 5 levels are 625 runs, and one more if a baseline is asked for.
+  Other methods count the baseline within `numRuns`. Read `totalPlannedRuns` in the
+  preview, and tell the user the size of a large study before starting it. For
+  `robustOptimization` that number counts candidates, and each runs once per training
+  scenario.
 
 ## Running and monitoring a study
 
@@ -123,7 +130,10 @@ calibrate, quantify uncertainty, and verify a saved simulation in parallel.
   and baseline-to-candidate parameter deltas.
 - `approve_design_exploration` binds a governance approval to the verified study's
   `studyInputHash` and `resultHash`. Do it only when the user asks. It needs a passed
-  verification, and in an organization another member than the one who ran the study.
+  replay and approves only the `candidateRunIndex` that was replayed. In an organization,
+  another member than the one who ran the study approves it.
+- After a failed replay the design is not applied automatically, and that run cannot be
+  applied at all. Verify it again, or choose another run with the user.
 - `get_design_exploration_manifest` returns the machine-readable CI/governance audit
   manifest (`ciPassed`, hashes, attempt ledger).
 - `get_design_exploration_report` returns the whole HTML engineering report as text; it is

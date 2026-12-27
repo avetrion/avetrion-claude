@@ -5,6 +5,9 @@ description: How to run an Avetrion simulation, choose solver settings, try para
 
 # Running and tuning
 
+Runs count against the account's allowance. When only a preview or a plan was asked for,
+stop there. Save changes, apply a design or approve one only when the user asks.
+
 ## Run
 
 `run_simulation { simulationId }` runs the saved simulation and returns a summary: the
@@ -107,5 +110,5 @@ For robustness to parameter uncertainty, use a Monte Carlo study, not a sweep.
 ## Quick experiments
 
 `run_unsaved_simulation` builds a diagram from blocks and wires and runs it once without
-saving, under a `local#n` handle that lasts while the server process does. Use it to
+saving, under a `local#n` handle in a temporary cache (the last 3 runs). Use it to
 check an idea or a block's behaviour; build the real model with `create_simulation`.

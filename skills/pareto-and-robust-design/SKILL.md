@@ -5,6 +5,9 @@ description: How to formulate and analyze multi-objective Pareto optimizations, 
 
 # Multi-objective Pareto optimization, constraints, and robust design
 
+Runs count against the account's allowance. When only a preview or a plan was asked for,
+stop there. Save changes, apply a design or approve one only when the user asks.
+
 Real engineering designs balance competing goals (speed vs. energy, tracking bandwidth vs.
 actuator effort, ride comfort vs. handling) subject to hard safety limits and parameter
 uncertainty.
@@ -100,10 +103,11 @@ production when tolerances shift by `±10%`.
 
 1. **Replay verification**: call `verify_design_exploration` (if `verifyFinalist: true`
    was not already set) to run the finalist again, uncached, and confirm that it
-   gives the same result. It replays the diagram as the study ran it, not later edits.
+   gives the same result: read `passed`, and stop if it is false. It replays the diagram
+   as the study ran it, not later edits.
 2. **Governance & audit artifacts** (only when the user asks for a sign-off): call
-   `approve_design_exploration` to bind sign-off to `studyInputHash` and `resultHash`,
-   and retrieve `get_design_exploration_manifest` or `get_design_exploration_report`.
+   `approve_design_exploration` to bind sign-off to `studyInputHash` and `resultHash` (only
+   for the `candidateRunIndex` that passed the replay), and retrieve `get_design_exploration_manifest` or `get_design_exploration_report`.
 3. **Checkpoint & apply**: studies never mutate the saved simulation automatically. When
    the user wants the new design saved, call `create_simulation_snapshot` first, then
    `apply_design_exploration_candidate`, followed by `run_simulation` and

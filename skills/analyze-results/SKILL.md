@@ -33,6 +33,7 @@ of 1e300, no `nonFiniteSamples`).
 | Does it meet the specification (inline or saved on the simulation)? | `check_requirements` |
 | What does the waveform look like? | `get_signal_samples` |
 | Gain and phase against frequency, margins | `get_analysis_plot` (needs a `bode_plot` block) |
+| Data for a spreadsheet or notebook | `get_signal_samples` (a bounded number of points) |
 | One signal against another | `get_xy_plot` (needs an `xy_graph` block), `compare_signals`, `cross_correlate_signals` |
 
 Most tools take `tStart` and `tEnd` to look at part of the run: the transient only, or

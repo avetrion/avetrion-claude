@@ -33,5 +33,6 @@ Every simulation that Claude creates or updates is saved in your Avetrion worksp
 
 * **What is sent:** When Claude uses the Avetrion tools, your model diagrams, solver choices, parameter edits, analysis requests, and any measured data you ask Claude to fit a model to go to Avetrion's servers over an encrypted connection.
 * **Isolation:** Each simulation takes place in an isolated, single-use sandbox that cannot reach the internet.
+* **Allowance:** Runs count against your account's allowance and appear in its run history, even when they leave the saved diagram unchanged.
 * **Your account:** Your diagrams and results stay in your Avetrion account, unless you share them. See the [privacy policy](https://avetrion.com/privacy).
 * **On your computer:** The plugin contains only text and one image. It collects no local telemetry.

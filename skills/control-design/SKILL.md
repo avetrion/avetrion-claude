@@ -5,6 +5,9 @@ description: How to design and tune a feedback controller (PID and similar) in a
 
 # Designing and tuning a controller
 
+Runs count against the account's allowance. When only a preview or a plan was asked for,
+stop there. Save changes, apply a design or approve one only when the user asks.
+
 ## 1. The loop
 
 Reference → `sum` (`signs: "+-"`) → controller (`pid`) → plant → output, with the output
@@ -102,7 +105,8 @@ To sweep one parameter with others held at trial values, pass them in `parameter
 A tuning that only works at nominal values is not finished. Vary the plant's uncertain
 parameters in a Design Exploration Monte Carlo study (`start_design_exploration` with
 `method: "monteCarlo"`, see `monte-carlo` guide) and use `design_exploration_yield` with
-the same requirements (as `min` and `max` on measures such as `overshootPercent`): the share of runs that meet them is the robustness of the design.
+the same requirements (as `min` and `max` on measures such as `overshootPercent`): the
+share of runs that meet them is the robustness of the design.
 `design_exploration_extremes` on `overshootPercent` shows the worst plants; if they are
 unacceptable, detune (or run `start_design_exploration` with `method: "robustOptimization"`)
 and compare the two studies with `compare_design_explorations`.

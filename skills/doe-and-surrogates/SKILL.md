@@ -5,6 +5,9 @@ description: How to plan, execute, and analyze Design of Experiments (DoE) and G
 
 # Design of Experiments (DoE) and surrogate modeling
 
+Runs count against the account's allowance. When only a preview or a plan was asked for,
+stop there. Save changes, apply a design or approve one only when the user asks.
+
 Design of Experiments maps how multiple parameters jointly govern system behavior,
 separates main effects from 2-factor interactions and quadratic curvature, and trains
 Gaussian Process (GP) surrogates for instantaneous response-surface exploration.

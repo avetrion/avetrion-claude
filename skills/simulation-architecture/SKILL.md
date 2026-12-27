@@ -5,6 +5,9 @@ description: How to architect modular, maintainable Avetrion block-diagram simul
 
 # Simulation architecture, variables, requirements, and snapshots
 
+Runs count against the account's allowance. When only a preview or a plan was asked for,
+stop there. Save changes, apply a design or approve one only when the user asks.
+
 Well-structured simulations separate physical constants from block wiring, verify feedback
 causality before running, encode pass/fail requirements directly on the diagram, and take
 snapshots before structural edits.
@@ -90,6 +93,9 @@ the simulation with `set_simulation_requirements`:
 }
 ```
 
+- Saved requirements take these measures: `overshootPct` (or `overshootPercent`),
+  `riseTime`, `settlingTime`, `steadyStateError`, `rms`, `max`, `min`, `peakAbs`, `final`
+  and `signalBounds`. For any other, give the requirement to `check_requirements` inline.
 - Saved requirements appear immediately in the web application's **Requirements** tab.
 - Calling `check_requirements { "run": "<simId>#latest" }` (omitting `requirements`)
   automatically evaluates all active saved requirements!

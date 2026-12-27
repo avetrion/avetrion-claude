@@ -34,7 +34,7 @@ signals. Change one thing at a time and re-run.
 
 ## The run succeeded but something is wrong
 
-**A signal is missing.** Only Scopes record. Add a `scope`, label it, wire it.
+**A signal is missing.** Check the recording sinks. Add a `scope`, label it, wire it.
 
 **Values are huge, NaN, or `nonFiniteSamples` is reported.**
 - Find when it starts: `find_crossings` at a large level, or `get_signal_samples` over

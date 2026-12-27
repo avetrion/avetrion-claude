@@ -17,8 +17,10 @@ from its log. That is a result, not a tool failure: read it, fix the cause, run 
 (`debug-simulation` guide).
 
 Runs of an account's saved simulations are recorded in the simulation's history
-(`list_runs`), also those made in the web application. Each run counts against the
-account's daily allowance, so do not run the same thing twice.
+(`list_runs`), also those made in the web application. Use `annotate_run` to label,
+pin, or attach engineering notes to baseline and milestone runs so they remain easy to
+find. Each run counts against the account's daily allowance, so do not run the same
+thing twice.
 
 ## Try values without saving
 
@@ -68,21 +70,25 @@ timeOfMax, timeOfMin, overshootPercent, riseTime, settlingTime, valueAt (with `a
 ## Tuning towards a goal
 
 1. State the goal as requirements on measures, e.g. overshoot at most 10 %, settling
-   time at most 2 s, final value within 2 % of 1.
-2. Run the baseline and `check_requirements` on it. Know where you start.
+   time at most 2 s, final value within 2 % of 1. Save persistent specifications on the
+   diagram with `set_simulation_requirements` so `check_requirements` evaluates them
+   automatically on every run without repeating the list.
+2. Run the baseline, pin it with `annotate_run`, and run `check_requirements` on it.
+   Know where you start.
 3. Sweep the most influential parameter coarsely (a decade either side), pick the best
-   region from the table, sweep it finely.
+   region from the table, sweep it finely. When tuning 2+ interacting parameters
+   together, prefer `plan_design_exploration` and `start_design_exploration` (with
+   `controllerTuning`, `bayesianOptimization`, or `multiObjectiveOptimization`).
 4. Tune one parameter at a time unless they interact strongly; re-check earlier ones
    after changing later ones.
-5. Confirm the chosen values with one `run_simulation` and `check_requirements`, then
-   save them with `set_block_parameters`.
+5. Take a checkpoint (`create_simulation_snapshot`), save the chosen values with
+   `set_block_parameters` (or `set_simulation_variables`), and confirm with one
+   `run_simulation` and `check_requirements`.
 6. Report: the values, the measures before and after (`compare_runs` or
    `tabulate_runs`), and any requirement still not met.
 
 For a run-off between a handful of complete designs, run each and use `tabulate_runs`.
-For robustness to parameter uncertainty, use a Monte Carlo study, not a sweep. When
-several parameters interact, or goals compete, let an optimizer search
-(`design-exploration` skill) instead of sweeping them in turn.
+For robustness to parameter uncertainty, use a Monte Carlo study, not a sweep.
 
 ## Solver settings
 

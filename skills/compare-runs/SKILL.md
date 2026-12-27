@@ -6,8 +6,11 @@ description: How to compare Avetrion simulation runs with the MCP tools - two ru
 # Comparing runs
 
 Every run of a saved simulation is recorded and stays comparable: `list_runs` gives the
-handles, including runs made in the web application. A run made with per-run overrides
-records the parameters it actually used, so a comparison can say what differed.
+handles, including runs made in the web application, and `annotate_run` names, pins, or
+adds notes to baseline and variant runs. A run made with per-run overrides records the
+parameters it actually used, so a comparison can say what differed. To compare two saved
+diagrams or compare a live simulation against a revision checkpoint without running them,
+use `diff_simulations`.
 
 ## Two runs: `compare_runs`
 
@@ -47,12 +50,19 @@ One row per run with its settings and the measures: the form for choosing among
 variants or showing the progress of a tuning. Up to 12 runs. To generate the variants
 from one parameter, `sweep_parameter` runs and tabulates in one step.
 
-## A signal against a reference: `compare_signals`
+## A signal against a reference: `compare_signals` and `cross_correlate_signals`
 
-`{ run, signalA: "Reference", signalB: "Output" }` measures the tracking error: RMS,
-largest, final, and the integrals IAE, ISE and ITAE that controller tuning is judged by.
-With `runB` the second signal comes from another run, e.g. a simplified model against a
-detailed one, or a fixed-step run against a tight variable-step run of the same model.
+`compare_signals { run, signalA: "Reference", signalB: "Output" }` measures the
+point-in-time tracking error: RMS, largest, final, and the integrals IAE, ISE and ITAE
+that controller tuning is judged by. With `runB` the second signal comes from another
+run, e.g. a simplified model against a detailed one, or a fixed-step run against a tight
+variable-step run of the same model.
+
+When two signals look similar in shape but shifted in time (transport delay, phase lag,
+sensor filtering), `compare_signals` alone reports a large point-by-point RMSE. Call
+`cross_correlate_signals` (also supporting `runB`) to measure the exact lag
+`dominantLagS` and the delay-aligned linear fit `B(t) ≈ gain * A(t - lag) + offset`
+(`alignedLinearFit.rSquared` and `rmse`).
 
 ## Typical comparisons
 

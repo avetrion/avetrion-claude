@@ -22,15 +22,18 @@ of 1e300, no `nonFiniteSamples`).
 | Question | Tool |
 |---|---|
 | How large, what average, where are the extremes? | `signal_statistics` |
+| Is it settling, drifting, or stuck in a limit cycle across time windows? | `windowed_signal_statistics` |
 | How well does it follow a step? Overshoot, rise and settling time, steady-state error | `analyze_step_response` |
+| How fast is it slewing (`dv/dt`), or what is its cumulative integral over time? | `analyze_signal_calculus` |
 | Does it oscillate, and at what frequency? | `analyze_spectrum`, `find_peaks` |
 | When does it reach a level? How long above it? What period? | `find_crossings` |
 | How quickly does an oscillation die out? | `find_peaks` (decay ratio, damping estimate) |
+| What is the transport delay, phase lag, or empirical gain between two signals? | `cross_correlate_signals` |
 | Several measures of several signals in one table | `measure_signals` |
-| Does it meet the specification? | `check_requirements` |
+| Does it meet the specification (inline or saved on the simulation)? | `check_requirements` |
 | What does the waveform look like? | `get_signal_samples` |
 | Gain and phase against frequency, margins | `get_analysis_plot` (needs a `bode_plot` block) |
-| One signal against another | `get_xy_plot` (needs an `xy_graph` block), `compare_signals` |
+| One signal against another | `get_xy_plot` (needs an `xy_graph` block), `compare_signals`, `cross_correlate_signals` |
 
 Most tools take `tStart` and `tEnd` to look at part of the run: the transient only, or
 the steady state only.
@@ -77,12 +80,29 @@ Turn a specification into measures and let `check_requirements` judge:
 ```
 
 A measure that does not exist (a response that never settles has no settling time)
-fails its requirement, which is the right verdict.
+fails its requirement, which is the right verdict. When requirements have been saved on
+the diagram via `set_simulation_requirements` (or the web application's Requirements
+tab), calling `check_requirements { "run": "…#12" }` with `requirements` omitted checks
+every active saved requirement automatically.
+
+## Derivatives, integrals, lags, and steady-state regimes
+
+- **Slew rate and cumulative integral (`analyze_signal_calculus`)**: computes `dv/dt`
+  (peak rising and falling rates, RMS rate, total variation, with optional
+  `smoothingSamples` for noisy waveforms) and the running integral `∫ v(τ) dτ` without
+  needing to rewire differentiator or integrator blocks.
+- **Delay and empirical gain (`cross_correlate_signals`)**: correlates `signalA` against
+  `signalB` across time lags to measure dead time (`dominantLagS`) and fit
+  `B(t) ≈ gain * A(t - lag) + offset`.
+- **Steady state vs. limit cycle (`windowed_signal_statistics`)**: splits the run into
+  equal time segments and classifies late-window behavior (`settled`,
+  `damped_transient`, `sustained_oscillation`, `growing_oscillation`, or `drifting`).
 
 ## Reading samples
 
-`get_signal_samples` returns a reduced set of points that keeps every peak
-(`sampling: "shape"`, the default), evenly spaced points (`"even"`), or values at given
+`get_signal_samples` returns a reduced set of points that keeps the lows and highs of each
+stretch (`sampling: "shape"`, the default; a narrow peak can still be missing, so take
+extremes from `signal_statistics`), evenly spaced points (`"even"`), or values at given
 `times`. Ask for a span and a few dozen points; that is enough to describe a waveform.
 Do not pull thousands of points to compute something a tool already computes.
 

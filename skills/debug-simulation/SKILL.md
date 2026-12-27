@@ -14,9 +14,12 @@ signals. Change one thing at a time and re-run.
 2. `get_run_logs { run, level: "problems" }` for every error and warning; `search`
    narrows to a block's name. Python and Modelica blocks print there too
    (`level: "stdout"` / `"stderr"`).
-3. `validate_simulation { simulationId }` for structural problems.
+3. `validate_simulation { simulationId }` for structural problems, `list_simulation_variables`
+   to spot undefined or mis-scaled variable expressions, and `analyze_simulation_topology`
+   to detect disconnected components or direct-feedthrough feedback cycles
+   (`algebraic_loop_risk`).
 4. `get_run_inputs { run }` shows exactly what was run, if the simulation was edited
-   since.
+   since (and `diff_simulations` compares the live diagram against a saved snapshot).
 
 | Message mentions | Cause | Fix |
 |---|---|---|
@@ -60,10 +63,16 @@ signals. Change one thing at a time and re-run.
 - Initial conditions of integrators and delays.
 - Check the solver: compare with a run at half the step (`compare_runs`).
 
-**It oscillates when it should not.**
-- `analyze_spectrum` for the frequency. At or near half the sample rate: numerical
-  (step too large, or a discrete block's sample time). At a lower, step-independent
-  frequency: a property of the model (a lightly damped mode, a loop near instability).
+**It oscillates or drifts when it should not.**
+- `windowed_signal_statistics` classifies whether the oscillation is dying out
+  (`damped_transient`), locked in a limit cycle (`sustained_oscillation`), growing
+  toward instability (`growing_oscillation`), or monotonically `drifting`.
+- `analyze_signal_calculus` checks where `dv/dt` spikes (e.g. chatter across a
+  discontinuity or missing rate limit).
+- `analyze_spectrum` finds the oscillation frequency. At or near half the sample rate:
+  numerical (step too large, or a discrete block's sample time). At a lower,
+  step-independent frequency: a property of the model (a lightly damped mode, a loop
+  near instability).
 
 ## Isolate
 

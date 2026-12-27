@@ -1,170 +1,151 @@
 ---
 name: design-exploration
-description: How to run Design Exploration and Optimization studies of an Avetrion simulation with the MCP tools - grids over several parameters, design of experiments, controller optimization, multi-objective trade-offs, sensitivity screening, calibration to measured data, robust optimization, surrogate predictions, and verifying and approving the result. Use when asked to optimize a design, search several parameters at once, balance competing goals, fit a model to test data, or find which parameters matter.
+description: Guide to Design Exploration, Optimization, Calibration, Robust Optimization, Sensitivity Screening, Surrogate Modeling, Ensemble Analysis, Governance, and Unified Monte Carlo studies through the Avetrion MCP tools. Use when sweeping parameters, tuning controllers, balancing multi-objective Pareto trade-offs, fitting models to measured CSV data, quantifying stochastic uncertainty, or running replay verification, governance approval, and enterprise org workflows.
 ---
 
-# Design exploration and optimization
+# Design Exploration and Optimization
 
-A **study** runs one saved simulation many times with different parameter values, judges
-each run by objectives and constraints, and recommends a design. For one parameter over
-a range, `sweep_parameter` is simpler (`run-and-tune` skill). For uncertainty alone, the
-`monte_carlo_*` tools give more analyses (`monte-carlo` skill).
+Use the Design Exploration & Optimization suite to systematically search, optimize,
+calibrate, quantify uncertainty, and verify a saved simulation in parallel.
 
-## 1. Prepare
+## Before starting
 
-- The outcomes to judge must be recorded: a Scope on each. Run the simulation once and
-  check that it behaves at its nominal values.
-- `list_variable_parameters { simulationId }` lists the parameter keys, their current
-  values and the recorded signals.
-- `get_design_exploration_config` gives the account's `maxRuns` and `maxParallel`, and
-  the methods, metrics and distributions there are.
+1. Call `get_design_exploration_config` to inspect the account's `maxRuns` and
+   `maxParallel` limits, plus the full list of supported methods, metrics, and
+   distributions.
+2. Call `list_variable_parameters` on the target simulation to confirm exact block
+   names, parameter keys, nominal values, solver settings, and recorded Scope signals.
+3. Call `plan_design_exploration` with your engineering `goal` (`screening`,
+   `response_surface`, `space_filling_doe`, `uncertainty`, `single_objective`,
+   `multi_objective`, `controller_tuning`, `calibration`, or `robust`) to get tailored
+   method, `doeStrategy`, and classical/adaptive run-count recommendations plus starter
+   parameter bounds and constraints from saved requirements.
+4. Call `preview_design_exploration` to verify the planned design points, sweep
+   combination count, Morris trajectories, or Monte Carlo draws (with per-input drawn
+   range/mean/std summaries) without spending run quota.
+   It takes no `fixedParameters`, `settings`, `calibration` or `robust`.
+5. For deep workflow guidance on specific study families, use the specialist skills:
+   `doe-and-surrogates`, `pareto-and-robust-design`, `monte-carlo`, and
+   `calibration-and-validation`.
 
-## 2. Choose the method
+## Choosing a method
 
-| Goal | `method` | Needs |
+| Goal | `method` | Key inputs |
 |---|---|---|
-| Every combination of known settings | `parameterSweep` | `sweepSteps` or `sweepValues` per parameter |
-| Cover the design space, fit surrogates | `doe` | `doeStrategy`: `sobol`, `lhs`, `centralComposite`, `boxBehnken`, `fullFactorial` |
-| Spread and yield under uncertainty | `monteCarlo` | a `distribution` (or `min` and `max`) per parameter |
-| Tune controller gains | `controllerTuning` | 1 or more objectives |
-| Best design in few runs | `bayesianOptimization` | 1 or more objectives |
-| Trade-off between goals, in few runs | `multiObjectiveOptimization` | 2 or more objectives |
-| Trade-off between goals, irregular problem | `nsga2` | 2 or more objectives, and more runs |
-| Which of many parameters matter | `morrisScreening` | objectives to measure the effect on; at least 2 × (parameters + 1) runs |
-| Fit parameters to measured data | `calibration` | `calibration` (section 5); `numRuns` of at least parameters + 2 |
-| A design that holds up when the plant varies | `robustOptimization` | 1 or more objectives, `robust` (section 5) |
+| Exhaustive grid over known settings | `parameterSweep` | `sweepSteps` or `sweepValues` per parameter |
+| Space-filling design matrix & surrogates | `doe` | `doeStrategy` (`sobol`, `lhs`, `centralComposite`, `boxBehnken`, `fullFactorial`) |
+| Stochastic uncertainty & yield | `monteCarlo` | `samplingMethod` (`lhs` or `random`), parameter `distribution` (`normal`, `uniform`, `triangular`, `logNormal`, `bernoulli`, `discrete`, `constant`), optional constraints |
+| Single-gain or 2–5 gain PID / Stanley / LQR tuning | `controllerTuning` | 1+ objective, optional hard constraints, `includeBaseline: true`, `verifyFinalist: true` |
+| Sample-efficient constrained single-objective opt | `bayesianOptimization` | 1+ objective, `doeStrategy` for initial seed, `initialSamples` |
+| Fast surrogate-guided Pareto trade-off frontier | `multiObjectiveOptimization` | 2+ competing objectives |
+| Non-convex / evolutionary Pareto frontier | `nsga2` | 2+ competing objectives |
+| High-dimensional parameter screening | `morrisScreening` | 2+ parameters, 1+ objective; computes Morris μ*, 95% bootstrap CI, and σ |
+| Fit model parameters to measured test CSV | `calibration` | `calibration` (`csvData`, `timeColumn`, `sessionColumn`, `mappings`, `holdoutSessions`, `holdoutTargetRmse`) |
+| Worst-case / percentile robustness under plant spread | `robustOptimization` | 1+ objective, `robust` (`relSpread`, `trainScenarios`, `validationScenarios`, `aggregation`, `maxViolationRate`) |
 
-With many candidate parameters, screen first (`morrisScreening`), then optimize the few
-that matter.
+## Names and numbers that trip
 
-## 3. Describe the study
+- **Two sets of metric names.** `objectives` and `constraints` use `overshootPct`,
+  `integralAbs` and `integralSq`. The `design_exploration_*` analysis tools and the
+  single-run tools call the same measures `overshootPercent`, `iae` and `ise`, and also
+  know `valueAt`, `initial` and others. Each refuses the other's names. Only
+  `check_requirements` and saved requirements take both `overshootPct` and
+  `overshootPercent`.
+- **Ids.** `predict_surrogate`, `predict_surrogate_grid` and `disturbanceParamIds` take
+  parameter ids, `block:<block id>:<param>` or `setting:<key>`; objectives are `obj_1`,
+  `obj_2` in the order given. The study's manifest lists them.
+- **Bounds.** `min` and `max` are needed for every parameter, except in `monteCarlo` with
+  a `distribution`.
+- **Budget.** `numRuns` is 16 if not given. `parameterSweep` ignores it and runs the whole
+  grid: 4 parameters at 5 levels are 625 runs. `robustOptimization` runs every candidate
+  once per training scenario. Runs count against the account's allowance: tell the user
+  the size of a large study before starting it.
 
-```json
-{
-  "simulationId": "…",
-  "method": "controllerTuning",
-  "parameters": [
-    { "block": "Controller", "param": "kp", "min": 0.5, "max": 20, "logScale": true },
-    { "block": "Controller", "param": "ki", "min": 0, "max": 10 }
-  ],
-  "objectives": [
-    { "signal": "Output", "metric": "settlingTime", "goal": "minimize" }
-  ],
-  "constraints": [
-    { "signal": "Output", "metric": "overshootPct", "op": "le", "limit": 5 },
-    { "signal": "Control effort", "metric": "peakAbs", "op": "le", "limit": 10 }
-  ],
-  "numRuns": 40,
-  "seed": 1
-}
-```
+## Running and monitoring a study
 
-- **Metric names differ from those of the other tools.** Studies use `overshootPct`
-  (elsewhere `overshootPercent`), `integralAbs` (elsewhere `iae`) and `integralSq`
-  (elsewhere `ise`). The rest: `rms`, `peakAbs`, `max`, `min`, `mean`, `std`, `final`,
-  `peakToPeak`, `itae`, `settlingTime`, `riseTime`.
-- **Goals** are `minimize` (the default), `maximize`, or `target` with `targetValue`.
-- **Constraints** use `op` `le`, `ge`, or `between` (`limit` to `upperLimit`). Put hard
-  limits here, not into an objective.
-- **Bounds.** Every method needs `min` and `max` for each parameter, except `monteCarlo`
-  with a `distribution`. `logScale: true` suits a gain spanning decades (`min` above 0).
-- **Distributions** are nested here, and take absolute values, not percentages:
-  `"distribution": { "kind": "normal", "stdDev": 0.05 }`.
-- `numRuns` is the budget, 16 if not given. A `parameterSweep` takes its count from the
-  grid instead, which grows quickly: 4 parameters at 5 levels are 625 runs.
+1. Launch with `start_design_exploration`. Pass `fixedParameters` or `settings` to hold
+   non-varied parameters at trial values without modifying the saved diagram, an
+   `idempotencyKey` for retry-safe launches, optional `maxWallTimeMs` / `maxComputeMs`
+   ceilings, and `waitSeconds` to block for quick studies.
+2. Call `wait_for_design_exploration` with the returned study id. If it reports still
+   running after `timeoutSeconds`, call `wait_for_design_exploration` again or stop
+   early with `cancel_design_exploration`.
+3. If an adaptive study was cancelled or you want more evaluations, call
+   `resume_design_exploration` (optionally with `additionalRuns`) to continue cleanly
+   from its saved checkpoint. `parameterSweep`, `doe`, `monteCarlo` and `morrisScreening`
+   cannot be resumed; a `calibration` starts over and spends its whole budget again.
 
-`preview_design_exploration` takes the fields above and shows the planned points without
-running anything (it does not take `calibration`, `robust` or `settings`). Check the ranges and the number of runs.
+## Inspecting results, candidates, and surrogates
 
-## 4. Run
+- `get_design_exploration` returns the complete manifest: `outcome`, `pareto`
+  (non-dominated front, knee recommendation, hypervolume), `sensitivity` (Pearson,
+  Spearman, standardized β, variance share, and GP-based Sobol S1 / ST indices),
+  `morris`, `calibration`, `robust`, `surrogates` (LOO-CV R², RMSE, optional
+  `looPoints`), `convergence`, `errorSummary`, and `candidates`.
+- `list_design_exploration_candidates` filters candidates by `status`, `feasibleOnly`,
+  `paretoOnly`, or `source`, sorts by any objective, and pages with `offset`.
+- `get_design_exploration_candidate` inspects one candidate's named inputs, objectives,
+  constraint margins/violations, scenario results, and optional signal stats + trajectory.
+- `get_design_exploration_signals` fetches per-signal ensemble scalar statistics
+  (mean, stdDev, p5, p50, p95, min, max, final) and optional downsampled trajectories.
+- `predict_surrogate` predicts objective means, ±1σ uncertainty, and feasibility
+  probabilities at any custom parameter vector without running a simulation.
+- `batch_predict_surrogate` evaluates and ranks 1..64 candidate vectors on the fitted GP
+  surrogate in one call (accepting parameter `id` or human-readable `label`).
+- `predict_surrogate_grid` evaluates a 2D response-surface slice across two parameters.
+- `design_exploration_surrogate_diagnostics` checks GP Leave-One-Out R², normalized
+  RMSE, `±1σ`/`±2σ` uncertainty coverage calibration, ARD length scales, and outlier runs.
+- `create_followup_design_exploration` chains a completed screening or DoE study into a
+  zoomed follow-up optimization or response-surface study (keeping top influential
+  parameters and locking minor ones at the best candidate's values; supports `dryRun`).
+- `list_design_explorations` lists previous studies; `delete_design_exploration`
+  removes one for good, so use it only when the user asks.
 
-1. `start_design_exploration` returns the study's id at once. `idempotencyKey` makes a
-   repeated call safe; `maxWallTimeMs` and `maxComputeMs` set ceilings. Runs count
-   against the account's allowance, so tell the user the size of a large study first.
-2. `wait_for_design_exploration` waits (45 s by default, at most 300) and returns a
-   summary. Call it again if the study is still running.
-3. `cancel_design_exploration` stops a study and keeps what it has found.
-   `resume_design_exploration` continues one, with `additionalRuns` to extend its budget.
-   It works for the optimizing methods, not for `parameterSweep`, `doe`, `monteCarlo` or
-   `morrisScreening`. A `calibration` starts over and spends its whole budget again.
+## Ensemble, DoE, Pareto & constraint analysis (any study method)
 
-The optimizing methods also run the unchanged design as a baseline and replay the
-recommended one at the end, unless `includeBaseline` or `verifyFinalist` is `false`.
+- `design_exploration_statistics` — mean with 95% CI, std, CV, min, percentiles, max for up to 8 signals (supports `feasibleOnly`).
+- `design_exploration_histogram` — distribution shape in equal-width bins.
+- `design_exploration_envelope` — time-varying mean/min/percentile/max band and `widestSpread`.
+- `design_exploration_sensitivity` — Pearson, Spearman, standardized β, and linear R² for any signal measure.
+- `design_exploration_interactions` — coded `[-1, +1]` main effects, quadratic curvature (`x_i^2`), 2-factor interactions (`x_i * x_j`), R² gain over linear fit, and 2x2 corner response tables.
+- `design_exploration_dependence` — binned outcome vs. one input parameter.
+- `design_exploration_pareto_tradeoffs` — non-dominated Pareto frontier, utopia/nadir bounds, distance-to-utopia knee candidate, baseline deltas, and marginal trade-off slopes.
+- `design_exploration_constraint_analysis` — joint & per-constraint feasibility rates, worst violations, active `bindingOnFinalist` bottlenecks, co-violations, and margin parameter drivers.
+- `design_exploration_yield` — pass rate + 95% Wilson CI against 1..20 post-hoc requirements plus `inputsOfRunsNotMeeting`.
+- `design_exploration_extremes` — lowest and highest runs with their named inputs.
+- `design_exploration_convergence` — running mean/std/95% CI half-width across stages.
+- `compare_design_explorations` — two-study statistical shift, std ratio, and Kolmogorov-Smirnov 5% verdict.
 
-## 5. Calibration and robust optimization
+## Verification, approval, applying, and enterprise governance
 
-**Calibration** takes the measurements as text, with a header row:
+- `verify_design_exploration` replays the recommended finalist (or any `runIndex`)
+  without cache, on the diagram as the study ran it (not later edits), and reports objective/constraint diffs
+  and baseline-to-candidate parameter deltas.
+- `approve_design_exploration` binds a governance approval to the verified study's
+  `studyInputHash` and `resultHash`. Do it only when the user asks. It needs a passed
+  verification, and in an organization another member than the one who ran the study.
+- `get_design_exploration_manifest` returns the machine-readable CI/governance audit
+  manifest (`ciPassed`, hashes, attempt ledger).
+- `get_design_exploration_report` returns the whole HTML engineering report as text; it is
+  long, so ask for it only when the user wants the report.
+- Studies never auto-modify the saved diagram. When the user asks to apply a candidate,
+  call `apply_design_exploration_candidate` (or `set_block_parameters` for manual edits).
+- For enterprise teams, and only when the user asks: manage organizations, RBAC roles, segregated CI service accounts,
+  daily budgets, and retention purges with `list_optimization_orgs`,
+  `create_optimization_org`, `set_optimization_org_member_role`,
+  `list_optimization_service_accounts`, `create_optimization_service_account`,
+  `revoke_optimization_service_account`, `get_optimization_org_budget`, and
+  `purge_optimization_org_retention`. The purge deletes studies for good. The token of a
+  new service account is shown once: give it to the user and store it nowhere else.
 
-```json
-"calibration": {
-  "csvData": "time,speed\n0,0\n0.1,0.42\n…",
-  "timeColumn": "time",
-  "mappings": [{ "csvColumn": "speed", "modelSignal": "Motor speed" }]
-}
-```
+## Applying a design
 
-`unitScale` and `unitOffset` in a mapping convert units. With several test runs in one
-file, name their column in `sessionColumn` and keep some back in `holdoutSessions`: a fit
-is only trustworthy on data it has not seen. `holdoutTargetRmse` makes that a pass or
-fail.
+`apply_design_exploration_candidate` writes only the parameters that the study varied.
+Values the study held fixed (`fixedParameters`, `settings`, or the parameters that
+`create_followup_design_exploration` locked) are not saved with them, and without them the
+diagram is not the design that was judged. So:
 
-**Robust optimization** judges each candidate in several scenarios with the parameters
-perturbed: `"robust": { "relSpread": 0.1, "trainScenarios": 4, "validationScenarios": 4,
-"aggregation": "worstCase", "maxViolationRate": 0 }`. `numRuns` counts
-candidates, and each costs one run per training scenario: 40 candidates in 4 scenarios are
-160 runs, plus the validation.
-
-## 6. Read the result
-
-`get_design_exploration` returns everything about the study. Pass
-`includeCandidates: false` unless you need every run: a large study is long.
-
-- `outcome`, and `feasibleCount`: whether any design met the constraints. If none did, say
-  so; do not present the least bad one as a solution.
-- `pareto`: the designs that no other beats on every goal, and a recommended one. With
-  competing goals, show the user the trade-off and let them choose.
-- `sensitivity` and `morris`: which parameters drive the outcome.
-- `calibration` and `robust`: the results on held-back data and scenarios.
-- `surrogates`: how well the fitted models predict (cross-validated R²).
-
-A recommended value at the edge of its range means the best design may lie outside:
-widen the range and run again.
-
-`get_design_exploration_signals` gives the statistics of a recorded signal across the
-runs, with `includeSeries: true` for the curves. `list_design_explorations` finds earlier
-studies.
-
-## 7. Ask the surrogate
-
-A finished study can predict designs it did not run:
-
-- `predict_surrogate { studyId, inputs }` for one design, with its uncertainty,
-- `predict_surrogate_grid { studyId, objectiveId, xParamId, yParamId }` for a surface over
-  two parameters.
-
-`inputs` and the ids are those in the study, not labels: a parameter is
-`block:<block id>:<param>`, the first objective `obj_1`. Predictions are estimates: trust
-them only where the cross-validated R² is high, and confirm a chosen design with a run.
-
-## 8. Verify, apply, approve
-
-1. `verify_design_exploration` runs the recommended design again (or the one in
-   `runIndex`) against the original simulation, compares the results, and lists how its
-   parameters differ from the baseline.
-2. **A study never changes the saved simulation.** If the user wants the design, write
-   its values with `set_block_parameters`, then run and `check_requirements`.
-3. `approve_design_exploration` records a formal sign-off, tied to exactly these inputs
-   and results. Do it only when the user asks. It needs a passed verification, and a
-   study of an organization is approved by another member than the one who ran it.
-
-`get_design_exploration_manifest` returns the audit record for automated checks.
-`get_design_exploration_report` returns the whole HTML report as text: ask for it only
-when the user wants the report. `delete_design_exploration` removes a study for good; do
-it only when the user asks.
-
-## 9. Report
-
-State the method, the parameters with their ranges, the objectives and constraints, the
-number of runs and how many failed, the recommended values with each objective and
-constraint measured, the improvement over the baseline, whether the verification passed,
-and whether anything was saved.
+1. `create_simulation_snapshot`.
+2. `apply_design_exploration_candidate`, then `set_block_parameters` (and
+   `set_simulation_settings`) for the values that were held fixed.
+3. `run_simulation` and `check_requirements`, and compare with the candidate's results.

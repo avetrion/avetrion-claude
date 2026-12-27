@@ -4,7 +4,7 @@
 
 ## What It Does
 
-The plugin links Claude to Avetrion's hosted simulator and includes nine engineering skills:
+The plugin links Claude to Avetrion's hosted simulator and includes thirteen engineering skills:
 
 * **Simulator overview**: What the simulator models, how its tools are organized, and the recommended order of work.
 * **Build simulation**: Finding blocks, creating or restructuring block diagrams, wiring ports correctly, recording signals with Scopes, and validating the diagram.
@@ -13,7 +13,11 @@ The plugin links Claude to Avetrion's hosted simulator and includes nine enginee
 * **Compare runs**: Comparing two or more results signal by signal, checking a signal against a reference, and finding what differed in the inputs.
 * **Control design**: Designing and tuning feedback controllers (PID and similar), measuring plant dynamics, meeting overshoot, settling-time, and steady-state specifications, and verifying robustness.
 * **Monte Carlo**: Choosing uncertain inputs and distributions, and reading spread, sensitivity, requirement yield, worst cases, and convergence.
-* **Design exploration**: Optimizing several parameters at once, balancing competing goals, screening which parameters matter, fitting a model to measured data, and verifying the recommended design.
+* **Simulation architecture**: Structuring larger models with shared variables, saved requirements, snapshots, and checks of the feedback loops.
+* **Design exploration**: Choosing, running, and verifying a study that optimizes or screens several parameters at once.
+* **DoE and surrogates**: Designed experiments, interactions between parameters, and fitted models that predict designs without running them.
+* **Pareto and robust design**: Balancing competing goals under hard limits, and finding designs that hold up when the plant varies.
+* **Calibration and validation**: Fitting model parameters to measured data and checking the fit on data held back.
 * **Debug simulation**: Diagnosing failed, unstable, empty, or unexpected results by checking errors, logs, and diagram structure.
 
 Every simulation that Claude creates or updates is saved in your Avetrion workspace. You can inspect, edit, and replay it in 3D in your browser.

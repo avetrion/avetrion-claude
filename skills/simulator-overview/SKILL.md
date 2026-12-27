@@ -8,9 +8,9 @@ description: Orientation for working with the Avetrion simulator through its MCP
 Avetrion simulates dynamic systems drawn as block diagrams: blocks (sources, gains,
 integrators, transfer functions, controllers, physical components, sinks) joined by wires
 that carry signals. A **simulation** is a saved diagram with solver settings. Running it
-produces a **run**: the signals recorded over time. A **Monte Carlo batch** runs it many
-times with uncertain inputs drawn from distributions. A **study** runs it many times to
-search for a better design.
+produces a **run**: the signals recorded over time. A **Design Exploration & Optimization
+study** runs it many times in parallel for sweeps, DoE, Monte Carlo uncertainty, Bayesian
+or multi-objective optimization, calibration, or robust design.
 
 ## Three facts that prevent most mistakes
 
@@ -29,43 +29,46 @@ search for a better design.
 | Session | `get_server_status`, `get_guide` (the server's own guides, on the same topics as these skills) |
 | Block library | `list_block_categories`, `search_blocks`, `get_block`, `list_solvers` |
 | Modelica | `search_modelica_library`, `get_modelica_model`, `inspect_modelica` |
-| Simulations | `list_simulations`, `get_simulation`, `create_simulation`, `duplicate_simulation`, `rename_simulation`, `delete_simulation`, `validate_simulation` |
+| Simulations & snapshots | `list_simulations`, `get_simulation`, `create_simulation`, `duplicate_simulation`, `rename_simulation`, `delete_simulation`, `validate_simulation`, `list_simulation_snapshots`, `create_simulation_snapshot`, `restore_simulation_snapshot`, `delete_simulation_snapshot`, `diff_simulations` |
 | Organizing | `list_folders`, `create_folder`, `update_folder`, `delete_folder`, `organize_simulation`, `list_shares`, `share_simulation`, `unshare_simulation` |
-| Editing | `edit_simulation` (several changes at once), `add_block`, `remove_block`, `connect_blocks`, `disconnect_blocks`, `set_block_parameters`, `get_block_parameters`, `set_block_label`, `set_simulation_settings`, `auto_layout`, `replace_simulation_graph` |
-| Running | `run_simulation`, `run_unsaved_simulation`, `sweep_parameter`, `list_runs`, `get_run`, `get_run_logs`, `get_run_inputs` |
-| Analysing a run | `signal_statistics`, `get_signal_samples`, `analyze_step_response`, `analyze_spectrum`, `find_crossings`, `find_peaks`, `measure_signals`, `check_requirements`, `get_xy_plot`, `get_analysis_plot` |
-| Comparing | `compare_runs`, `tabulate_runs`, `compare_signals` |
-| Monte Carlo | `get_monte_carlo_limits`, `list_variable_parameters`, `preview_monte_carlo`, `start_monte_carlo`, `wait_for_monte_carlo`, `get_monte_carlo_batch`, `list_monte_carlo_batches`, `list_monte_carlo_trials`, `cancel_monte_carlo`, `delete_monte_carlo_batch` |
-| Monte Carlo analysis | `monte_carlo_statistics`, `monte_carlo_histogram`, `monte_carlo_envelope`, `monte_carlo_sensitivity`, `monte_carlo_dependence`, `monte_carlo_yield`, `monte_carlo_extremes`, `monte_carlo_convergence`, `get_monte_carlo_trial`, `compare_monte_carlo_batches` |
-| Design exploration and optimization | `get_design_exploration_config`, `preview_design_exploration`, `start_design_exploration`, `wait_for_design_exploration`, `cancel_design_exploration`, `resume_design_exploration`, `list_design_explorations`, `delete_design_exploration` |
-| Studying the results | `get_design_exploration`, `get_design_exploration_signals`, `predict_surrogate`, `predict_surrogate_grid`, `verify_design_exploration`, `approve_design_exploration`, `get_design_exploration_manifest`, `get_design_exploration_report` |
+| Editing & architecture | `edit_simulation` (several changes at once), `add_block`, `remove_block`, `connect_blocks`, `disconnect_blocks`, `set_block_parameters`, `get_block_parameters`, `set_block_label`, `set_simulation_settings`, `list_simulation_variables`, `set_simulation_variables`, `get_simulation_requirements`, `set_simulation_requirements`, `analyze_simulation_topology`, `clone_simulation_blocks`, `auto_layout`, `replace_simulation_graph` |
+| Running | `run_simulation`, `run_unsaved_simulation`, `sweep_parameter`, `list_runs`, `get_run`, `get_run_logs`, `get_run_inputs`, `annotate_run` |
+| Analysing a run | `signal_statistics`, `windowed_signal_statistics`, `get_signal_samples`, `analyze_step_response`, `analyze_signal_calculus`, `analyze_spectrum`, `find_crossings`, `find_peaks`, `measure_signals`, `check_requirements`, `get_xy_plot`, `get_analysis_plot` |
+| Comparing & correlating | `compare_runs`, `tabulate_runs`, `compare_signals`, `cross_correlate_signals` |
+| Design Exploration & Optimization | `get_design_exploration_config`, `list_variable_parameters`, `plan_design_exploration`, `preview_design_exploration`, `start_design_exploration`, `wait_for_design_exploration`, `get_design_exploration`, `list_design_explorations`, `list_design_exploration_candidates`, `get_design_exploration_candidate`, `get_design_exploration_signals`, `predict_surrogate`, `predict_surrogate_grid`, `batch_predict_surrogate`, `create_followup_design_exploration`, `apply_design_exploration_candidate`, `verify_design_exploration`, `resume_design_exploration`, `approve_design_exploration`, `get_design_exploration_manifest`, `get_design_exploration_report`, `cancel_design_exploration`, `delete_design_exploration` |
+| Study Ensemble, DoE & Optimization Analysis | `design_exploration_statistics`, `design_exploration_histogram`, `design_exploration_envelope`, `design_exploration_sensitivity`, `design_exploration_interactions`, `design_exploration_dependence`, `design_exploration_yield`, `design_exploration_extremes`, `design_exploration_convergence`, `design_exploration_pareto_tradeoffs`, `design_exploration_constraint_analysis`, `design_exploration_surrogate_diagnostics`, `compare_design_explorations` |
+| Enterprise Optimization Governance | `list_optimization_orgs`, `create_optimization_org`, `set_optimization_org_member_role`, `list_optimization_service_accounts`, `create_optimization_service_account`, `revoke_optimization_service_account`, `get_optimization_org_budget`, `purge_optimization_org_retention` |
 | Files and code | `list_fmus`, `get_fmu`, `register_fmu`, `delete_fmu`, `list_firmware`, `register_firmware`, `delete_firmware`, `inspect_mcap`, `inspect_fem_mesh`, `generate_rust_code` |
 
 ## The usual order of work
 
 1. `get_server_status` once: is the simulator reachable, and is the session an account or
    a guest? A guest can read and run the built-in examples (with parameters overridden per
-   run) but cannot save anything.
+   run) and run small studies on them, but cannot save anything.
 2. Find a starting point. `list_simulations` with `scope: "examples"` lists more than
-   170 ready-made models; one close to the task, copied with `duplicate_simulation`, beats
-   starting from nothing. Otherwise build with `create_simulation`.
+   170 ready-made models; one close to the task, copied with `duplicate_simulation`, beats starting from
+   nothing. Otherwise build with `create_simulation`.
 3. Read before changing: `get_simulation` shows blocks, parameters and wiring.
 4. Change with the editing tools; every change is checked and reports problems.
 5. `run_simulation`, then analyse with the run's handle.
 6. Iterate: `run_simulation` with `parameters` tries values without saving;
    `sweep_parameter` tries a range; `set_block_parameters` makes a value permanent.
-7. For uncertainty and robustness: `start_monte_carlo`, then the `monte_carlo_*` tools.
-8. To optimize several parameters, balance goals or fit measured data:
-   `preview_design_exploration`, `start_design_exploration`, `wait_for_design_exploration`.
+7. For uncertainty, DoE, optimization, calibration, and robustness:
+   `list_variable_parameters` + `plan_design_exploration` + `preview_design_exploration` +
+   `start_design_exploration` + `wait_for_design_exploration`, then analyse with
+   `get_design_exploration`, `design_exploration_*`, surrogates, verification, and
+   `apply_design_exploration_candidate`.
 
 ## Skills for each kind of work
 
-This plugin includes a skill for each: `build-simulation`, `run-and-tune`,
-`analyze-results`, `compare-runs`, `monte-carlo`, `design-exploration`,
-`debug-simulation`, `control-design`. Use the one that fits the task.
+This plugin includes a skill for each: `build-simulation`, `simulation-architecture`,
+`run-and-tune`, `analyze-results`, `compare-runs`, `monte-carlo`, `design-exploration`,
+`doe-and-surrogates`, `pareto-and-robust-design`, `calibration-and-validation`,
+`debug-simulation`, `control-design`.
+Use the one that fits the task.
 
 ## Reporting to the user
 
-Quote numbers from tool results, with the run or batch they came from. Say what was
+Quote numbers from tool results, with the run or study they came from. Say what was
 changed and saved, and what was only tried. If a run failed, say so and give the
 simulator's message; do not present results that were not computed.

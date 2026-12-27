@@ -102,7 +102,7 @@ have plausible ranges?
   `clone_simulation_blocks`.
 - When several blocks share physical constants (`m`, `wn`, `zeta`, `Ts`), store them as
   named variables via `set_simulation_variables` and audit references with
-  `list_simulation_variables` (see the `simulation-architecture` guide).
+  `list_simulation_variables` (see the `simulation-architecture` skill).
 - To persist pass/fail specifications directly on the simulation, use
   `set_simulation_requirements` (`get_simulation_requirements` reads them back).
 - `auto_layout` tidies the canvas after many edits.
@@ -117,7 +117,7 @@ have plausible ranges?
   `transport_delay`.
 - **A signal is missing from the result**: it has no Scope.
 - **The run blows up or is ragged**: the step is too large for the fastest dynamics, or
-  the model is stiff. See the `run-and-tune` and `debug-simulation` guides.
+  the model is stiff. See the `run-and-tune` and `debug-simulation` skills.
 - **Text parameters**: polynomial and matrix parameters are text, e.g. `"den": "1 2 1"`
   for s² + 2s + 1 (highest power first). `get_block` shows the form.
 

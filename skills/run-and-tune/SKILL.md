@@ -17,7 +17,7 @@ newest run.
 
 A run that fails returns `status: "error"` with the simulator's message and the problems
 from its log. That is a result, not a tool failure: read it, fix the cause, run again
-(`debug-simulation` guide).
+(`debug-simulation` skill).
 
 Runs of an account's saved simulations are recorded in the simulation's history
 (`list_runs`), also those made in the web application. Use `annotate_run` to label,

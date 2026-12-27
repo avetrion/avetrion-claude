@@ -18,7 +18,7 @@ fed back to the minus input of the sum. Record at least:
 - the controller output ("Control effort"), to check actuator limits.
 
 `get_block { types: ["pid"] }` lists the controller's parameters (`kp`, `ki`, `kd`, the
-derivative filter `n`, output `limits`). The `build-simulation` guide has the loop as a
+derivative filter `n`, output `limits`). The `build-simulation` skill has the loop as a
 `create_simulation` call.
 
 ## 2. Requirements first
@@ -104,7 +104,7 @@ To sweep one parameter with others held at trial values, pass them in `parameter
 
 A tuning that only works at nominal values is not finished. Vary the plant's uncertain
 parameters in a Design Exploration Monte Carlo study (`start_design_exploration` with
-`method: "monteCarlo"`, see `monte-carlo` guide) and use `design_exploration_yield` with
+`method: "monteCarlo"`, see `monte-carlo` skill) and use `design_exploration_yield` with
 the same requirements (as `min` and `max` on measures such as `overshootPercent`): the
 share of runs that meet them is the robustness of the design.
 `design_exploration_extremes` on `overshootPercent` shows the worst plants; if they are
@@ -120,7 +120,7 @@ or `goal: "multi_objective"`) and `start_design_exploration`:
   with hard overshoot/effort constraints;
 - `method: "multiObjectiveOptimization"` + `design_exploration_pareto_tradeoffs` to see
   the exact frontier between fast settling and low control effort / overshoot (see the
-  `pareto-and-robust-design` guide).
+  `pareto-and-robust-design` skill).
 
 ## 9. Finish
 

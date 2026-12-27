@@ -145,8 +145,9 @@ calibrate, quantify uncertainty, and verify a saved simulation in parallel.
   `create_optimization_org`, `set_optimization_org_member_role`,
   `list_optimization_service_accounts`, `create_optimization_service_account`,
   `revoke_optimization_service_account`, `get_optimization_org_budget`, and
-  `purge_optimization_org_retention`. The purge deletes studies for good. The token of a
-  new service account is shown once: give it to the user and store it nowhere else.
+  `purge_optimization_org_retention`. The purge deletes studies for good. The
+  sign-in value of a new service account is shown once: give it to the user and store it
+  nowhere else.
 
 ## Applying a design
 

@@ -32,29 +32,20 @@ multi-metric residual inspection.
 
 Launch `start_design_exploration` with `method: "calibration"`:
 
-```json
-{
-  "simulationId": "…",
-  "method": "calibration",
-  "parameters": [
-    { "block": "Plant", "param": "inertia", "min": 0.01, "max": 0.20 },
-    { "block": "Plant", "param": "damping", "min": 0.001, "max": 0.50, "logScale": true }
-  ],
-  "numRuns": 40,
-  "verifyFinalist": true,
-  "calibration": {
-    "csvData": "time,session,omega_meas\n0.0,step1,0.0\n0.1,step1,4.2\n...",
-    "timeColumn": "time",
-    "sessionColumn": "session",
-    "holdoutSessions": ["chirp2"],
-    "holdoutTargetRmse": 0.25,
-    "minOverlapFraction": 0.8,
-    "mappings": [
-      { "csvColumn": "omega_meas", "modelSignal": "Motor speed", "residualScale": 10.0 }
-    ]
-  }
-}
-```
+- `simulationId`, `numRuns` 40 and `verifyFinalist` true.
+- `parameters`, one entry for each value to fit:
+  - `block` "Plant", `param` "inertia", `min` 0.01, `max` 0.20;
+  - `block` "Plant", `param` "damping", `min` 0.001, `max` 0.50, `logScale` true.
+- `calibration`, an object with:
+  - `csvData`: the measured data as CSV text, a header line and then one line per sample,
+    here with the columns `time`, `session` and `omega_meas`;
+  - `timeColumn` "time" and `sessionColumn` "session";
+  - `holdoutSessions`, a list of session names, here "chirp2" alone;
+  - `holdoutTargetRmse` 0.25 and `minOverlapFraction` 0.8;
+  - `mappings`, one entry per measured channel: `csvColumn` "omega_meas", `modelSignal`
+    "Motor speed", `residualScale` 10.0.
+
+What to watch:
 
 - **Holdout validation (`holdoutSessions` + `holdoutTargetRmse`)**: always reserve an
   independent operating regime or maneuver (e.g. a different step amplitude or frequency

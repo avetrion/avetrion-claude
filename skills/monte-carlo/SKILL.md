@@ -44,13 +44,13 @@ a `distribution` object:
 `integer: true` rounds draws to whole numbers. Example: a ±10 % resistor, a gain with 5 %
 standard deviation, a delay somewhere between 10 and 30 ms but most likely 15:
 
-```json
-[
-  { "block": "R1", "param": "resistance", "distribution": { "kind": "uniform", "plusMinusPercent": 10 } },
-  { "block": "Controller", "param": "kp", "distribution": { "kind": "normal", "stdDevPercent": 5 } },
-  { "block": "Delay", "param": "delay", "distribution": { "kind": "triangular", "min": 0.01, "mode": 0.015, "max": 0.03 } }
-]
-```
+| `block` | `param` | `distribution` |
+|---|---|---|
+| R1 | `resistance` | `kind` "uniform", `plusMinusPercent` 10 |
+| Controller | `kp` | `kind` "normal", `stdDevPercent` 5 |
+| Delay | `delay` | `kind` "triangular", `min` 0.01, `mode` 0.015, `max` 0.03 |
+
+Each line is one entry in the list `parameters`.
 
 A tolerance quoted as "±x %" without more is usually `uniform`; "x % (1 sigma)" is
 `normal`. A 3-sigma tolerance of ±x % is `normal` with `stdDevPercent: x/3`. If the user
@@ -61,18 +61,9 @@ per-input min, max, mean, and std: check the ranges before spending runs.
 
 ## 3. Run
 
-```json
-{
-  "simulationId": "…",
-  "method": "monteCarlo",
-  "parameters": [
-    { "block": "R1", "param": "resistance", "distribution": { "kind": "uniform", "plusMinusPercent": 10 } }
-  ],
-  "numRuns": 200,
-  "samplingMethod": "lhs",
-  "seed": 1
-}
-```
+Call `start_design_exploration` with the `simulationId`, `method` "monteCarlo", the list
+`parameters` as described above, `numRuns` (e.g. 200), `samplingMethod` (e.g. "lhs") and
+`seed` (e.g. 1).
 
 - **How many runs.** 100 to 200 for means, spreads and sensitivities. For a yield near p,
   the 95 % interval is roughly ±2·sqrt(p(1−p)/n): 200 runs give about ±3 points at 95 %

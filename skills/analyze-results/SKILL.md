@@ -66,19 +66,17 @@ estimates from the overshoot, valid for a response that looks second-order.
 
 ## Requirements
 
-Turn a specification into measures and let `check_requirements` judge:
+Turn a specification into measures and let `check_requirements` judge.
 
-```json
-{
-  "run": "…#12",
-  "requirements": [
-    { "name": "Overshoot", "signal": "Output", "metric": "overshootPercent", "max": 10 },
-    { "name": "Settles", "signal": "Output", "metric": "settlingTime", "max": 2 },
-    { "name": "Tracks", "signal": "Output", "metric": "final", "min": 0.98, "max": 1.02 },
-    { "name": "Actuator limit", "signal": "Control effort", "metric": "peakAbs", "max": 10 }
-  ]
-}
-```
+Pass the run's handle as `run`, and one entry in `requirements` per line of this example
+(each has a `name`, a `signal`, a `metric`, and `min`, `max` or both):
+
+| `name` | `signal` | `metric` | `min` | `max` |
+|---|---|---|---|---|
+| Overshoot | Output | `overshootPercent` | | 10 |
+| Settles | Output | `settlingTime` | | 2 |
+| Tracks | Output | `final` | 0.98 | 1.02 |
+| Actuator limit | Control effort | `peakAbs` | | 10 |
 
 A measure that does not exist (a response that never settles has no settling time)
 fails its requirement, which is the right verdict. When requirements have been saved on

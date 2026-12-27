@@ -29,28 +29,29 @@ Common types: `constant`, `step`, `sine`, `ramp`, `pulse` (sources); `gain`, `su
 `create_simulation` takes all blocks and wires together and checks everything; if
 anything is wrong nothing is created and the error says what to fix.
 
-```json
-{
-  "name": "Speed loop",
-  "blocks": [
-    { "type": "step", "id": "ref", "label": "Reference", "params": { "time": 1, "final": 1 } },
-    { "type": "sum", "id": "err", "label": "Error", "params": { "signs": "+-" } },
-    { "type": "pid", "id": "ctrl", "label": "Controller", "params": { "kp": 2, "ki": 1 } },
-    { "type": "transfer_fn", "id": "plant", "label": "Plant", "params": { "num": "1", "den": "1 2 1" } },
-    { "type": "scope", "id": "y", "label": "Output" },
-    { "type": "scope", "id": "u", "label": "Control effort" }
-  ],
-  "wires": [
-    { "from": "ref", "to": "err:0" },
-    { "from": "plant", "to": "err:1" },
-    { "from": "err", "to": "ctrl" },
-    { "from": "ctrl", "to": "plant" },
-    { "from": "plant", "to": "y" },
-    { "from": "ctrl", "to": "u" }
-  ],
-  "settings": { "stopTime": 10, "step": 0.01, "solver": "rk4" }
-}
-```
+Example: a PID speed loop, with the `name` "Speed loop". Its `blocks`:
+
+| `type` | `id` | `label` | `params` |
+|---|---|---|---|
+| `step` | `ref` | Reference | `time` 1, `final` 1 |
+| `sum` | `err` | Error | `signs` "+-" |
+| `pid` | `ctrl` | Controller | `kp` 2, `ki` 1 |
+| `transfer_fn` | `plant` | Plant | `num` "1", `den` "1 2 1" |
+| `scope` | `y` | Output | |
+| `scope` | `u` | Control effort | |
+
+Its `wires`, each an object with `from` and `to`:
+
+| `from` | `to` |
+|---|---|
+| `ref` | `err:0` |
+| `plant` | `err:1` |
+| `err` | `ctrl` |
+| `ctrl` | `plant` |
+| `plant` | `y` |
+| `ctrl` | `u` |
+
+Its `settings`: `stopTime` 10, `step` 0.01, `solver` "rk4".
 
 Rules that the example shows:
 
@@ -82,16 +83,13 @@ have plausible ranges?
   add the block, connect the source to it, and connect it to the destination with
   `replace: true`, all in one call.
 
-```json
-{
-  "simulationId": "…",
-  "operations": [
-    { "op": "add_block", "type": "saturation", "id": "limit", "params": { "min": -10, "max": 10 } },
-    { "op": "connect", "from": "ctrl", "to": "limit" },
-    { "op": "connect", "from": "limit", "to": "plant", "replace": true }
-  ]
-}
-```
+For example, to put a limiter between `ctrl` and `plant`, give the `simulationId` and
+three `operations`, in this order:
+
+1. `op` "add_block", `type` "saturation", `id` "limit", `params` with `min` -10 and
+   `max` 10.
+2. `op` "connect", `from` "ctrl", `to` "limit".
+3. `op` "connect", `from` "limit", `to` "plant", `replace` true.
 
 - Built-in examples and simulations shared for viewing cannot be changed: copy with
   `duplicate_simulation` and change the copy.

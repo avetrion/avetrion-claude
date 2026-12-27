@@ -14,9 +14,8 @@ use `diff_simulations`.
 
 ## Two runs: `compare_runs`
 
-```json
-{ "baseline": "…#7", "run": "…#9", "signals": ["Output", "Control effort"] }
-```
+Pass the two handles as `baseline` (e.g. "…#7") and `run` (e.g. "…#9"), and the labels to
+compare as the list `signals` (e.g. "Output" and "Control effort").
 
 For every signal both recorded: the RMS difference (also as a share of the baseline's
 range), the largest difference and when it occurs, the difference of the final values,
@@ -38,13 +37,9 @@ compare as long as their Scopes carry the same labels.
 
 ## Several runs: `tabulate_runs`
 
-```json
-{
-  "runs": ["…#7", "…#8", "…#9", "…#10"],
-  "signals": ["Output"],
-  "metrics": ["overshootPercent", "settlingTime", "iae"]
-}
-```
+Pass the handles as the list `runs` (e.g. "…#7", "…#8", "…#9" and "…#10"), the labels as
+the list `signals` (e.g. "Output"), and the measures as the list `metrics` (e.g.
+"overshootPercent", "settlingTime" and "iae").
 
 One row per run with its settings and the measures: the form for choosing among
 variants or showing the progress of a tuning. Up to 12 runs. To generate the variants

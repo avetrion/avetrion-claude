@@ -60,14 +60,12 @@ These are starting values. The simulation decides.
 One parameter at a time, coarse then fine, reading the table that `sweep_parameter`
 returns:
 
-```json
-{
-  "simulationId": "…", "block": "Controller", "param": "kp",
-  "values": [0.5, 1, 2, 4, 8],
-  "signals": ["Output"],
-  "metrics": ["overshootPercent", "settlingTime", "riseTime", "final"]
-}
-```
+- `simulationId`, `block` "Controller" and `param` "kp";
+- `values`: the list 0.5, 1, 2, 4, 8;
+- `signals`: the list with "Output";
+- `metrics`: the list "overshootPercent", "settlingTime", "riseTime", "final".
+
+The order that works:
 
 - **kp** first, with `ki` and `kd` at zero: raise until the response is fast with
   modest overshoot. Too high: oscillation, then instability.

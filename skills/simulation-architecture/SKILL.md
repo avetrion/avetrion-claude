@@ -18,13 +18,9 @@ When several blocks depend on the same physical quantity (mass `m`, natural freq
 `wn`, damping `zeta`, supply voltage `Vdc`, sample period `Ts`), store the constants in
 `settings.variables` rather than duplicating hard-coded numbers across blocks:
 
-1. Call `set_simulation_variables` to define named constants:
-   ```json
-   {
-     "simulationId": "…",
-     "variables": { "wn": 12.0, "zeta": 0.7, "Kdc": 2.5 }
-   }
-   ```
+1. Call `set_simulation_variables` to define named constants.
+   Pass the `simulationId` and `variables`, an object with one number per name, e.g. `wn`
+   12.0, `zeta` 0.7 and `Kdc` 2.5.
 2. Reference those variables in numeric block parameters using standard math expressions
    (`+`, `-`, `*`, `/`, `^`, parentheses, `pi`, `e`, `tau`, `sqrt(...)`, `sin(...)`,
    `cos(...)`, `exp(...)`, `ln(...)`), for example setting a `gain` block's `k` to
@@ -59,16 +55,12 @@ Before running a large or newly wired feedback diagram, call `analyze_simulation
 - **Duplicate sub-chains cleanly**: when building multi-axis controllers, redundant
   channels, or A/B comparison branches inside a single simulation (e.g. comparing a
   classic PID against a lead-lag compensator driven by the same reference), call
-  `clone_simulation_blocks`:
-  ```json
-  {
-    "simulationId": "…",
-    "blocks": ["err", "ctrl", "plant", "out"],
-    "idPrefix": "alt_",
-    "labelPrefix": "Alt ",
-    "copyExternalInputs": true
-  }
-  ```
+  `clone_simulation_blocks` with:
+  - `simulationId`, and `blocks`, the list of ids to copy, e.g. "err", "ctrl", "plant" and
+    "out";
+  - `idPrefix`, e.g. "alt_", and `labelPrefix`, e.g. "Alt " (with the space);
+  - `copyExternalInputs` true.
+
   `copyExternalInputs: true` automatically branches external driving wires (such as a
   shared `step` reference) into the cloned blocks while preserving all internal wiring
   and avoiding canvas overlap.
@@ -79,19 +71,17 @@ Before running a large or newly wired feedback diagram, call `analyze_simulation
 ## 4. Persist engineering requirements on the diagram
 
 Instead of re-typing pass/fail thresholds on every run, store the specification once on
-the simulation with `set_simulation_requirements`:
+the simulation with `set_simulation_requirements`.
 
-```json
-{
-  "simulationId": "…",
-  "requirements": [
-    { "name": "Overshoot <= 8%", "signal": "Output", "metric": "overshootPct", "op": "le", "limit": 8, "unit": "%" },
-    { "name": "Settling <= 1.5 s", "signal": "Output", "metric": "settlingTime", "op": "le", "limit": 1.5, "unit": "s" },
-    { "name": "Steady-state band", "signal": "Output", "metric": "final", "min": 0.99, "max": 1.01 },
-    { "name": "Actuator torque", "signal": "Control effort", "metric": "peakAbs", "op": "le", "limit": 25, "unit": "N*m" }
-  ]
-}
-```
+Pass the `simulationId` and the list `requirements`, with one entry per line of this
+example:
+
+| `name` | `signal` | `metric` | limits | `unit` |
+|---|---|---|---|---|
+| Overshoot <= 8% | Output | `overshootPct` | `op` "le", `limit` 8 | % |
+| Settling <= 1.5 s | Output | `settlingTime` | `op` "le", `limit` 1.5 | s |
+| Steady-state band | Output | `final` | `min` 0.99, `max` 1.01 | |
+| Actuator torque | Control effort | `peakAbs` | `op` "le", `limit` 25 | N*m |
 
 - Saved requirements take these measures: `overshootPct` (or `overshootPercent`),
   `riseTime`, `settlingTime`, `steadyStateError`, `rms`, `max`, `min`, `peakAbs`, `final`

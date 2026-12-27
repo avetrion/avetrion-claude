@@ -69,24 +69,15 @@ production when tolerances shift by `±10%`.
 
 1. Launch `start_design_exploration` with `method: "robustOptimization"` and a `robust`
    configuration:
-   ```json
-   {
-     "simulationId": "…",
-     "method": "robustOptimization",
-     "parameters": [ … ],
-     "objectives": [{ "signal": "Output", "metric": "itae", "goal": "minimize" }],
-     "constraints": [{ "signal": "Output", "metric": "overshootPct", "op": "le", "limit": 10 }],
-     "numRuns": 48,
-     "robust": {
-       "disturbanceParamIds": ["block:plant:gain", "block:plant:tau"],
-       "relSpread": 0.10,
-       "trainScenarios": 4,
-       "validationScenarios": 6,
-       "aggregation": "worstCase",
-       "maxViolationRate": 0.0
-     }
-   }
-   ```
+   - `simulationId`, `numRuns` 48, and the list `parameters` with the design variables.
+   - `objectives`, one entry: `signal` "Output", `metric` "itae", `goal` "minimize".
+   - `constraints`, one entry: `signal` "Output", `metric` "overshootPct", `op` "le",
+     `limit` 10.
+   - `robust`, an object with `disturbanceParamIds` (the list "block:plant:gain",
+     "block:plant:tau"), `relSpread` 0.10, `trainScenarios` 4, `validationScenarios` 6,
+     `aggregation` "worstCase" and `maxViolationRate` 0.0.
+
+   About these fields:
    - `aggregation`: `"worstCase"` (minimax), `"percentile"` (e.g. `aggregationParam: 95`),
      or `"meanPlusStd"` (e.g. `aggregationParam: 2`).
    - The engine evaluates each candidate across seeded training scenarios and tests the

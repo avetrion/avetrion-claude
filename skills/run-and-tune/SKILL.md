@@ -29,16 +29,10 @@ thing twice.
 
 `run_simulation` takes overrides that apply to that run only:
 
-```json
-{
-  "simulationId": "…",
-  "parameters": [
-    { "block": "Controller", "param": "kp", "value": 4 },
-    { "block": "Controller", "param": "ki", "value": 2 }
-  ],
-  "settings": { "stopTime": 20 }
-}
-```
+- `simulationId`: the simulation to run;
+- `parameters`: a list with one entry per value, e.g. `block` "Controller", `param` "kp",
+  `value` 4, and `block` "Controller", `param` "ki", `value` 2;
+- `settings`: an object with solver settings, e.g. `stopTime` 20.
 
 `block` is a block's id or its label (if unique); `param` is the parameter's key
 (`get_block_parameters` lists them with current values). Nothing is saved, so this is
@@ -49,17 +43,13 @@ When a value is settled, make it permanent with `set_block_parameters` (or
 
 ## Sweep a parameter
 
-To see how an outcome depends on one parameter, do not run by hand in a loop:
+To see how an outcome depends on one parameter, do not run by hand in a loop.
+Call `sweep_parameter` with:
 
-```json
-{
-  "simulationId": "…",
-  "block": "Controller", "param": "kp",
-  "from": 1, "to": 10, "count": 6,
-  "signals": ["Output"],
-  "metrics": ["overshootPercent", "settlingTime", "final"]
-}
-```
+- `simulationId`, `block` (e.g. "Controller") and `param` (e.g. "kp");
+- `from`, `to` and `count`, e.g. 1, 10 and 6;
+- the list `signals`, e.g. "Output";
+- the list `metrics`, e.g. "overshootPercent", "settlingTime" and "final".
 
 `sweep_parameter` runs once per value (at most 30) and returns a table of the measures
 against the value. Give `values: [...]` for an uneven spacing (decades for gains:

@@ -1,7 +1,7 @@
 {
   "name": "avetrion",
   "displayName": "Avetrion Engineering Simulator",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Design, simulate, tune, and verify control systems, robotics, vehicle dynamics, aerospace, electrical, and multi-domain physical models using Avetrion's cloud simulation engine.",
   "author": {
     "name": "Avetrion",

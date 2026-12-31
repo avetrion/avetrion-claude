@@ -1,105 +1,256 @@
 ---
 name: pareto-and-robust-design
-description: How to formulate and analyze multi-objective Pareto optimizations, hard constraint bottlenecks, and robust designs under uncertainty in Avetrion, through replay verification, governance approval, and safe candidate application. Use when balancing competing engineering objectives, diagnosing infeasible constraints, optimizing worst-case or percentile performance across disturbance scenarios, or signing off an optimization finalist.
+description: How to formulate and read multi-objective (Pareto) optimizations, constrained optimizations and robust optimizations under uncertainty in Avetrion with the MCP tools - choosing objectives that really compete, reading the front, the recommended and the knee design and the exchange rates between objectives, finding which constraint blocks feasibility, optimizing the worst case over scattered plant parameters with a held-out validation, and verifying, approving and applying the chosen design. Use when balancing competing objectives, when a study finds no feasible design, when a design must tolerate parameter scatter, or when signing off an optimization result.
 ---
 
-# Multi-objective Pareto optimization, constraints, and robust design
+# Trade-offs, constraints and robust design
 
 Runs count against the account's allowance. When only a preview or a plan was asked for,
 stop there. Save changes, apply a design or approve one only when the user asks.
 
-Real engineering designs balance competing goals (speed vs. energy, tracking bandwidth vs.
-actuator effort, ride comfort vs. handling) subject to hard safety limits and parameter
-uncertainty.
+The `design-exploration` skill covers what all studies share: limits, parameters,
+objectives, starting, waiting and candidates. This skill covers three harder
+formulations: several objectives at once, hard constraints, and uncertainty.
 
-## 1. Formulating objectives and scaled constraints
+## 1. Several objectives
 
-1. Call `list_variable_parameters` (or `plan_design_exploration` with
-   `goal: "multi_objective"` or `goal: "robust"`) to confirm Scope signal names and
-   saved requirements.
-2. Express **true trade-offs as `objectives`** (`minimize`, `maximize`, or `target` with
-   `targetValue`) and **non-negotiable pass/fail limits as `constraints`** (`le`, `ge`,
-   or `between`, with an engineering `scale` so infeasible candidates are ranked
-   dimensionlessly when searching for a feasible region).
-3. Choose the multi-objective solver by run budget:
-   - **Under ~80 runs (`method: "multiObjectiveOptimization"`)**: surrogate-assisted
-     q-ParEGO scalarizes objectives across waves with Constrained Expected Improvement,
-     finding high-quality Pareto fronts in 25–60 runs.
-   - **80+ runs or discontinuous/non-convex fronts (`method: "nsga2"`)**: evolutionary
-     non-dominated sorting with crowding distance explores complex fronts directly.
+Use a multi-objective study when two aims pull against each other and the user has not
+said how to weigh them: speed against overshoot, tracking error against control effort,
+performance against energy. If one aim is really a limit (*effort must stay below
+10*), make it a **constraint** and keep one objective: the search is cheaper and the
+answer is one design.
 
-## 2. Analyzing Pareto trade-offs and selecting a design
+| `method` | When |
+|---|---|
+| `multiObjectiveOptimization` | the default: learns a model and places each run where it improves the front; right for budgets of tens of runs |
+| `nsga2` | an evolutionary search with a population of at least 12: within 35 runs it gets fewer than three generations, so it suits only servers with a much larger run limit |
 
-After `wait_for_design_exploration` completes, call `design_exploration_pareto_tradeoffs`:
+An example of the arguments of `start_design_exploration`: the `simulationId`, `method`
+"multiObjectiveOptimization", `numRuns` 30, `seed` 5, `waitSeconds` 180.
 
-- **`utopiaPoint` and `nadirPoint`**: show the best achievable value of each objective
-  individually and the worst values on the Pareto frontier — defining the exact span of
-  the engineering compromise.
-- **`kneeCandidate`**: the non-dominated feasible run closest to the utopia point in
-  normalized objective space (`normalizedDistanceToUtopia`), alongside `vsBaselineRun`
-  percentage improvements over Run #1.
-- **`orderedParetoFrontier` and `marginalTradeoffs`**: orders non-dominated runs from one
-  anchor extreme to the other and computes `marginalRateObj2PerObj1` (`Δobj2 / Δobj1`)
-  between neighboring Pareto candidates. Use these slopes to tell the user where returns
-  diminish (e.g. *"moving from Run #14 to Run #22 shaves only 0.03 s off settling time
-  at the cost of +4.8% overshoot"*).
-- Inspect key frontier candidates' time-domain waveforms with
-  `get_design_exploration_candidate` (passing `signal` and `maxPoints`) to confirm smooth
-  physical behavior before recommending one.
+Its `parameters`:
 
-## 3. Diagnosing constraint bottlenecks and zero-feasible outcomes
+| `block` | `param` | `min` | `max` | `logScale` |
+|---|---|---|---|---|
+| Controller | `kp` | 0.5 | 20 | true |
+| Controller | `ki` | 0.1 | 20 | true |
 
-When many runs fail constraints — or `feasibleCount` is zero — call
-`design_exploration_constraint_analysis`:
+Its `objectives`:
 
-- **Feasibility rates & worst violations**: inspect `jointFeasibleShare` and each
-  constraint's `passShare` and `worstRun` (`measuredValue`, signed `margin`).
-- **Active bottlenecks (`bindingOnFinalist: true`)**: constraints whose margin on the
-  recommended candidate sits near zero are actively limiting further objective improvement.
-- **Co-violations (`coViolations`)**: reveals pairs of constraints that fail together vs.
-  constraints in tension.
-- **Parameter drivers (`topMarginDrivers`)**: Spearman correlation between each parameter
-  and the signed constraint margin shows which parameter bounds must be widened or shifted
-  to open up feasible design space.
+| `signal` | `metric` | `goal` | `tStart` | `label` |
+|---|---|---|---|---|
+| Error | `itae` | `minimize` | 1 | Tracking error |
+| Control effort | `peakAbs` | `minimize` | | Peak effort |
 
-## 4. Robust optimization under plant and environmental spread
+Its `constraints`: one entry with `signal` "Output", `metric` "overshootPct", `op` "le",
+`limit` 15 and `tStart` 1.
 
-A nominal optimum sitting on a sharp cliff or active constraint boundary often fails in
-production when tolerances shift by `±10%`.
+What holds for such a study:
 
-1. Launch `start_design_exploration` with `method: "robustOptimization"` and a `robust`
-   configuration:
-   - `simulationId`, `numRuns` 48, and the list `parameters` with the design variables.
-   - `objectives`, one entry: `signal` "Output", `metric` "itae", `goal` "minimize".
-   - `constraints`, one entry: `signal` "Output", `metric` "overshootPct", `op` "le",
-     `limit` 10.
-   - `robust`, an object with `disturbanceParamIds` (the list "block:plant:gain",
-     "block:plant:tau"), `relSpread` 0.10, `trainScenarios` 4, `validationScenarios` 6,
-     `aggregation` "worstCase" and `maxViolationRate` 0.0.
+- At least two objectives; more than three make a front that few runs cannot cover.
+- The objectives must compete. Two that improve together give a front of one point.
+- Run 1 is the baseline (the present design); the best design is replayed once at the
+  end (one run more than `numRuns`). `initialSamples` sets how many runs fill the space
+  before the search starts (by default twice the number of parameters plus two).
 
-   About these fields:
-   - `aggregation`: `"worstCase"` (minimax), `"percentile"` (e.g. `aggregationParam: 95`),
-     or `"meanPlusStd"` (e.g. `aggregationParam: 2`).
-   - The engine evaluates each candidate across seeded training scenarios and tests the
-     locked finalist on independent `validationScenarios` (reporting holdout pass/fail in
-     `robust` inside `get_design_exploration`).
-   - Cost: `numRuns` counts candidates, and each runs once per training scenario. The
-     example is 48 × 4 = 192 simulations, plus the validation.
-2. For full probability distributions (normal, log-normal, triangular, discrete faults),
-   follow up with a 100–200 run `method: "monteCarlo"` validation study and compare
-   before vs. after robustness using `design_exploration_yield` and
-   `compare_design_explorations`.
+### Reading the front
 
-## 5. Verification, governance sign-off, and applying the finalist
+- The study's `pareto`: `paretoIndices` (the run numbers on the front),
+  `recommendedIndex`, `hypervolume` (0 to 1: the share of the objective space the front
+  dominates; it rises as the front improves, and `convergence` shows it per wave),
+  `utopiaPoint` and `nadirPoint` (the best and worst value of each objective on the
+  front), `feasibleCount`.
+- `list_design_exploration_candidates` with `paretoOnly: true` lists the front with
+  inputs and objective values; `sortByObjective` orders it. Each candidate has
+  `isParetoOptimal` and `paretoRank` (1 = on the front).
+- **`design_exploration_pareto_tradeoffs`** turns the front into a trade-off:
+  - `orderedParetoFrontier`: the front ordered by the first objective.
+  - `marginalTradeoffs`: between neighbours, `objectiveDeltas` and
+    `marginalRateObj2PerObj1`: how much of the second objective one unit of the first
+    costs there. Where the rate changes sharply is the knee.
+  - `kneeCandidate`: the front's design nearest the ideal corner with all objectives
+    weighted equally, with `vsBaselineRun` (each objective at baseline and at the knee,
+    `changePercent`).
+- **Two "best" designs exist and can differ**: `pareto.recommendedIndex` honours the
+  objectives' `weight`; `kneeCandidate` does not. Say which one you report.
+- `weight` changes only which design on the front is recommended, not the front.
 
-1. **Replay verification**: call `verify_design_exploration` (if `verifyFinalist: true`
-   was not already set) to run the finalist again, uncached, and confirm that it
-   gives the same result: read `passed`, and stop if it is false. It replays the diagram
-   as the study ran it, not later edits.
-2. **Governance & audit artifacts** (only when the user asks for a sign-off): call
-   `approve_design_exploration` to bind sign-off to `studyInputHash` and `resultHash` (only
-   for the `candidateRunIndex` that passed the replay), and retrieve `get_design_exploration_manifest` or `get_design_exploration_report`.
-3. **Checkpoint & apply**: studies never mutate the saved simulation automatically. When
-   the user wants the new design saved, call `create_simulation_snapshot` first, then
-   `apply_design_exploration_candidate`, followed by `run_simulation` and
-   `check_requirements` to confirm the updated diagram.
+Present a front as a short table (three to six designs spanning it: the best for each
+objective, the knee, the baseline) with inputs and objective values, and state the
+exchange rate in words. The choice along the front is the user's.
+
+## 2. Constraints, and studies that find nothing feasible
+
+A constraint is `signal`, `metric`, `op` (`le`, `ge`, `between`) and `limit`
+(`upperLimit`). The metric names are the study family's (`overshootPct`, `peakAbs`,
+`settlingTime`, `max`, …).
+
+- A candidate is `feasible` when every constraint holds in its run.
+- `constraintMargins` (in `get_design_exploration_candidate`): per constraint, **zero or
+  negative when satisfied, positive when violated**, in the units of the measure (for
+  `le`: value minus limit). `constraints` holds the measured values themselves.
+- `constraintViolations` adds, per violated constraint, `scaledViolation` and when and
+  how far the signal went past the limit (`firstViolationTime`, `maxViolationValue`,
+  `maxViolationTime`).
+- `scale` on a constraint says what size of violation counts as "one unit" when
+  infeasible designs are ranked against each other; by default it is the size of the
+  limit, and at least 1. Set it when limits of very different magnitude are mixed, or
+  when a limit is much smaller than 1.
+
+When `outcome` is `noFeasibleDesign`, or `feasibleCount` is small:
+
+1. **Which limit blocks?** `design_exploration_yield` with each limit as its own
+   requirement (analysis metric names: `overshootPercent`, `peakAbs`, …): the `share`
+   per requirement shows which limit almost no run meets, and `all` their combination.
+   `inputsOfRunsNotMeeting` shows which inputs separate passing from failing runs.
+2. **How far off?** `list_design_exploration_candidates` sorted by the objective, and
+   `get_design_exploration_candidate` on the nearest misses: the margins say by how
+   much, the violation times say when.
+3. **Do two limits exclude each other?** If the runs that meet one are exactly the runs
+   that fail the other (compare the two requirements in the yield, and the inputs that
+   drive each with `design_exploration_sensitivity` on each measure), no design in the
+   box satisfies both: report that, with the nearest compromise.
+4. **Then** widen the bounds towards where the margins improve, add a parameter that
+   can relieve the blocking limit, or ask the user which limit may move.
+
+`design_exploration_constraint_analysis` gives the first three answers in one call, for
+the constraints the study declared: `jointFeasibleShare` and `jointFeasibleRuns` for
+all of them together, and per constraint `passShare`, `passCount` and `failCount`, the
+`worstRun`, `minMargin`, `p5Margin` and `medianMargin`, the margin of the recommended
+run (`finalistMargin`, and `bindingOnFinalist` when it sits at the limit), the inputs
+that move the margin most (`topMarginDrivers`), and under `coViolations` the pairs of
+constraints that fail in the same runs. **Its margins are headroom: positive is
+satisfied by that much, negative is violated**, the opposite sign of a candidate's own
+`constraintMargins`. For a limit the study did not declare, the yield of step 1 is the
+tool.
+
+The fitted models also predict feasibility: `predict_surrogate` returns per constraint
+the predicted margin (`mean`, negative is satisfied) and `feasibilityProb`, and
+`overallFeasibilityProb`. Useful for asking where a feasible region might lie before
+spending runs; the `doe-and-surrogates` skill covers how far to trust them.
+
+## 3. Robust optimization
+
+An optimum found at nominal values often sits on an edge: a little scatter in the plant
+and it fails. `robustOptimization` evaluates every candidate design in several
+**scenarios** with perturbed parameters and optimizes an aggregate of the first
+objective over them.
+
+**What is perturbed.** Only parameters of the study itself, multiplied by a random
+factor within ±`relSpread`. By default all of them; `disturbanceParamIds` restricts it.
+A parameter that is not in the study's `parameters` is never perturbed, and naming one
+in `disturbanceParamIds` has no effect and gives no message. So:
+
+- to make a design tolerant of **its own** tolerances (the gains as built differ from
+  the gains as designed), leave `disturbanceParamIds` out;
+- to make a design tolerant of **plant** scatter, add each uncertain plant parameter to
+  `parameters` with `min` and `max` both equal to its value (the search then cannot
+  move it) and name those in `disturbanceParamIds`.
+
+An example of the arguments of `start_design_exploration`: the `simulationId`, `method`
+"robustOptimization", `numRuns` 8, `seed` 4, `waitSeconds` 240.
+
+Its `parameters` (the mass is pinned: its `min` equals its `max`):
+
+| `block` | `param` | `min` | `max` |
+|---|---|---|---|
+| damper | `damping` | 2 | 12 |
+| mass | `mass` | 1.0 | 1.0 |
+
+Its `objectives`: one entry with `signal` "Mass position (m)", `metric` "overshootPct" and
+`goal` "minimize".
+
+Its `constraints`: one entry with `signal` "Mass position (m)", `metric` "max", `op` "le"
+and `limit` 0.2.
+
+Its `robust` object: `disturbanceParamIds` with "block:mass:mass", `relSpread` 0.2,
+`trainScenarios` 3, `validationScenarios` 4 and `aggregation` "worstCase".
+
+**The settings** (`robust`):
+
+| Field | Meaning | Default |
+|---|---|---|
+| `relSpread` | relative spread: 0.1 is ±10 %, the same for every disturbed parameter; up to 0.9 | 0.1 |
+| `trainScenarios` | scenarios each design is run in; the first is always the undisturbed one | 4 |
+| `validationScenarios` | fresh scenarios the chosen design is run in afterwards | 4 |
+| `aggregation` | `worstCase`, `percentile`, `meanPlusStd` or `nominal` | `worstCase` |
+| `aggregationParam` | the percentile (95), or k of mean + k·std (2) | |
+| `maxViolationRate` | share of validation scenarios allowed to violate a constraint | 0 |
+| `holdoutSeed` | seed of the validation scenarios | from the study's seed |
+
+**The cost.** `numRuns` counts designs; the simulations are `numRuns` ×
+`trainScenarios` + `validationScenarios` + 1. Eight designs with 3 and 4 scenarios are
+29 runs. The study-size limit applies to `numRuns`, the day's allowance to the
+simulations. Few scenarios sample the scatter thinly: with 3 or 4, the "worst case" is
+the worst of 3 or 4 draws, not a bound.
+
+**What the candidates show.** A candidate's first objective is the aggregate over its
+training scenarios; its other objectives and its constraint values are those of the
+undisturbed scenario; it is `feasible` only if no scenario violated a constraint.
+`get_design_exploration_candidate` lists `scenarioResults` (`train_0_nominal`,
+`train_1`, …, and for the finalist `val_0`, …) with each scenario's objective value and
+feasibility.
+
+**The summary**, `robust` in the study:
+
+| Field | Meaning |
+|---|---|
+| `nominalBestRunIndex`, `nominalBestObjective` | the design that is best undisturbed, and its undisturbed value |
+| `nominalWorstCaseObjective` | what that design does in its worst training scenario |
+| `robustBestRunIndex`, `robustBestObjective` | the design that is best by the aggregate, and its aggregate value |
+| `robustWorstCaseObjective` | that design's worst training scenario |
+| `lockedFinalistRunIndex` | the design fixed before validation |
+| `validationPassed` | every validation scenario ran, and no more than `maxViolationRate` of them violated a constraint |
+| `validationViolationRate` with `validationViolationCiLow` / `High` | the share that violated, with a 95 % interval |
+| `validationOutcomes` | each validation scenario's objective and feasibility |
+| `failedScenarioIds` | scenarios that failed to simulate |
+
+- The gain from robustness is `nominalWorstCaseObjective` against
+  `robustWorstCaseObjective`. Its price is what the robust design gives up undisturbed:
+  its `train_0_nominal` value (in the candidate's `scenarioResults`) against
+  `nominalBestObjective`. Report both. When the two run numbers are the same, the
+  nominal optimum is also the robust one within the designs tried.
+- The validation is the honest test, since those scenarios played no part in the
+  choice. With 4 validation scenarios all passing, the interval for the violation rate
+  still reaches up to about 50 %: say how many scenarios stand behind
+  `validationPassed`.
+- **`validationPassed: false` blocks nothing**: the study still recommends, verifies,
+  and lets the design be approved and applied. Check it yourself before recommending.
+- For real confidence, follow with a `monteCarlo` study of the chosen design over the
+  same uncertain parameters with realistic distributions (the `monte-carlo` skill).
+
+## 4. From a result to a decision
+
+1. **Read `outcome`**: `verifiedImprovement` (the best design was replayed and
+   matched), `unverifiedImprovement`, `noImprovement` (keep the baseline),
+   `noFeasibleDesign`, `incomplete`.
+2. **Verification.** The search methods replay their recommended design when the study
+   completes; `verification` then holds `passed`, the differences per objective and
+   constraint (`objectiveDiffs`, `constraintDiffs`), `feasibleOnReplay` and
+   `parameterDeltas` (each parameter at baseline and at the candidate, with
+   `pctChange`). To verify another design (the knee, a design the user prefers):
+   `verify_design_exploration` with its `runIndex`. It costs one run, needs the study
+   finished, and is not available to a guest session.
+3. **A failed replay** means the result did not reproduce: a model that is not
+   deterministic (noise sources without a fixed seed, co-simulation timing), or a
+   result on a numerical edge. Find out which before anything else; do not apply.
+4. **Approval** (`approve_design_exploration`, optional `notes`) records who signed
+   off which replayed design, bound to the study's inputs and results; a later resume
+   or another verification withdraws it. Only on the user's request; in an organization
+   it must be another member than the one who ran the study.
+5. **Apply** (`apply_design_exploration_candidate`) writes the design's parameter
+   values into the simulation. It asks for no verification and makes no backup: keep a
+   copy first (`duplicate_simulation`), apply only when the user wants the simulation
+   changed, then run once and `check_requirements`. A parameter pinned for a robust
+   study (`min` = `max`) is written back with the value it had.
+6. **The record**: `get_design_exploration_manifest` (hashes, attempts, verification,
+   approval) and `get_design_exploration_report` (the HTML report).
+
+## 5. Reporting
+
+For a trade-off: the objectives and constraints with their windows, the front as a
+table, the exchange rate, the design recommended and by which rule, its change from
+the baseline, and whether it was verified. For a robust design: what was perturbed and
+by how much, the number of scenarios, nominal against robust performance, and the
+validation result with its sample size. For an infeasible problem: which limit blocks,
+by how much the nearest design misses, and what would have to give.

@@ -4,9 +4,10 @@
 
 ## What It Does
 
-The plugin links Claude to Avetrion's hosted simulator and includes thirteen engineering skills:
+The plugin links Claude to Avetrion's hosted simulator and includes fifteen engineering skills:
 
 * **Simulator overview**: What the simulator models, how its tools are organized, and the recommended order of work.
+* **Block library**: Which blocks exist in each category, the conventions every block follows, which sinks record what, and how physical-domain blocks connect.
 * **Build simulation**: Finding blocks, creating or restructuring block diagrams, wiring ports correctly, recording signals with Scopes, and validating the diagram.
 * **Run and tune**: Simulating a model, choosing a solver, trying parameter values without saving them, sweeping a parameter over a range, and saving chosen values.
 * **Analyze results**: Signal statistics, step-response metrics, frequency content, level crossings, peaks, requirement checks, and Bode plots.
@@ -18,6 +19,7 @@ The plugin links Claude to Avetrion's hosted simulator and includes thirteen eng
 * **DoE and surrogates**: Designed experiments, interactions between parameters, and fitted models that predict designs without running them.
 * **Pareto and robust design**: Balancing competing goals under hard limits, and finding designs that hold up when the plant varies.
 * **Calibration and validation**: Fitting model parameters to measured data and checking the fit on data held back.
+* **Files and co-simulation**: Data-file sources, Modelica models, FMUs, PX4 and ROS 2 software in the loop, MCAP recordings, finite-element meshes, and generated Rust code.
 * **Debug simulation**: Diagnosing failed, unstable, empty, or unexpected results by checking errors, logs, and diagram structure.
 
 Every simulation that Claude creates or updates is saved in your Avetrion workspace. You can inspect, edit, and replay it in 3D in your browser.

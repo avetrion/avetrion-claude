@@ -1,81 +1,151 @@
 ---
 name: compare-runs
-description: How to compare Avetrion simulation runs with the MCP tools - two runs signal by signal, several runs side by side, a signal against its reference, and what differed in the inputs. Use when asked what a change did, which variant is better, whether two results agree, or to validate one model against another.
+description: How to compare Avetrion simulation runs with the MCP tools - two runs signal by signal with what differed in their inputs, several runs side by side in one table, a signal against its reference or against a signal of another run, the delay and gain between two signals, and keeping the runs that matter. Use when asked what a change did, which variant is better, whether two results agree, or to validate one model against another.
 ---
 
 # Comparing runs
 
-Every run of a saved simulation is recorded and stays comparable: `list_runs` gives the
-handles, including runs made in the web application, and `annotate_run` names, pins, or
-adds notes to baseline and variant runs. A run made with per-run overrides records the
-parameters it actually used, so a comparison can say what differed. To compare two saved
-diagrams or compare a live simulation against a revision checkpoint without running them,
-use `diff_simulations`.
+## 1. Have the runs to compare
 
-## Two runs: `compare_runs`
+- Every run of a saved simulation is recorded with the diagram and settings it was
+  made with. `list_runs` shows a simulation's runs, newest first, with `when`,
+  `status`, the solver settings and, where set, `name`, `pinned` and `notes`.
+- The history keeps the newest 100 runs of a simulation. Before a long piece of work,
+  mark the baseline: `annotate_run` with `pinned: true` and a `name`
+  (`"Baseline before retune"`). A pinned run is never trimmed.
+- To make the two sides of a comparison, run the simulation twice with different
+  `parameters` or `settings` on `run_simulation`: nothing needs to be saved. Change one
+  thing between the runs, so the difference has one cause.
+- Keep the handles. `"<simulationId>#latest"` moves with every new run: do not use it
+  for the baseline.
 
-Pass the two handles as `baseline` (e.g. "…#7") and `run` (e.g. "…#9"), and the labels to
-compare as the list `signals` (e.g. "Output" and "Control effort").
+## 2. Two runs: what changed, and what it did
 
-For every signal both recorded: the RMS difference (also as a share of the baseline's
-range), the largest difference and when it occurs, the difference of the final values,
-the correlation, and each run's final, minimum and maximum. And for the inputs:
-`settingsThatDiffer` and `diagramDifferences` (parameters that changed, blocks only one
-has).
+`compare_runs` with `baseline` and `run`:
 
-Read it in this order:
+For example: `baseline` "…#12", `run` "…#13", and `signals` with "Output" and "Control
+effort".
 
-1. `diagramDifferences` / `settingsThatDiffer`: confirm the runs differ in what you
-   think they differ in, and nothing else.
-2. `rmsDifferenceOfRange`: below about 0.001 the signals agree for practical purposes;
-   a few percent is a visible change.
-3. `tMaxAbsDifference`: where the runs disagree most. Look there with
-   `get_signal_samples` using `tStart`/`tEnd` on both runs.
+Per signal it returns both runs' `final`, `min`, `max` and `mean`, and a `difference`
+(run minus baseline, over the time both cover):
 
-Signals are matched by node id, then by label, so runs of two different simulations
-compare as long as their Scopes carry the same labels.
+| Field | Meaning |
+|---|---|
+| `rmsDifference` | typical size of the difference |
+| `rmsDifferenceOfRange` | the same as a share of the baseline signal's range; `null` for a flat baseline |
+| `maxAbsDifference`, `tMaxAbsDifference` | the largest difference and when it occurs |
+| `meanDifference` | signed average: a persistent offset |
+| `finalDifference` | difference at the end |
+| `correlation` | 1 when the two have the same shape |
 
-## Several runs: `tabulate_runs`
+It also reports the **inputs that differ**, which is what makes a comparison
+explainable:
 
-Pass the handles as the list `runs` (e.g. "…#7", "…#8", "…#9" and "…#10"), the labels as
-the list `signals` (e.g. "Output"), and the measures as the list `metrics` (e.g.
-"overshootPercent", "settlingTime" and "iae").
+- `settingsThatDiffer`: `stopTime`, `step`, `solver` and `tolerance`. A change of model
+  variables is not listed here: read it with `get_run_inputs` on both runs.
+- `diagramDifferences`: `parameters` (block, parameter, value in each run), blocks only
+  in one of the runs, and the number of wires when it differs. A rewiring that keeps
+  the number of wires does not show: compare `get_run_inputs`.
 
-One row per run with its settings and the measures: the form for choosing among
-variants or showing the progress of a tuning. Up to 12 runs. To generate the variants
-from one parameter, `sweep_parameter` runs and tabulates in one step.
+Reading the numbers:
 
-## A signal against a reference: `compare_signals` and `cross_correlate_signals`
+- The tool gives no verdict: what counts as "the same" depends on the purpose. State
+  the share of range and the largest difference, and judge against the user's
+  tolerance. A share of range around 1e-6 is solver noise; a few percent is plainly
+  visible on a plot.
+- A large `maxAbsDifference` with a small `rmsDifference` is a short event: a shifted
+  edge, a spike. Look at `tMaxAbsDifference` and analyse a span around it.
+- A `correlation` near 1 with a large difference means the same shape at another scale
+  or offset: check `meanDifference`.
+- Signals are paired by node id, then by label. Runs of different simulations compare
+  as long as their recorded signals share labels.
+- Without `signals` the first 40 common signals are compared. `tStart` and `tEnd`
+  restrict the comparison to a span.
 
-`compare_signals { run, signalA: "Reference", signalB: "Output" }` measures the
-point-in-time tracking error: RMS, largest, final, and the integrals IAE, ISE and ITAE
-that controller tuning is judged by. With `runB` the second signal comes from another
-run, e.g. a simplified model against a detailed one, or a fixed-step run against a tight
-variable-step run of the same model.
+## 3. Several runs: a table
 
-When two signals look similar in shape but shifted in time (transport delay, phase lag,
-sensor filtering), `compare_signals` alone reports a large point-by-point RMSE. Call
-`cross_correlate_signals` (also supporting `runB`) to measure the exact lag
-`dominantLagS` and the delay-aligned linear fit `B(t) ≈ gain * A(t - lag) + offset`
-(`alignedLinearFit.rSquared` and `rmse`).
+`tabulate_runs` puts 2 to 12 runs side by side, one row per run:
 
-## Typical comparisons
+For example: `runs` with the handles "…#12", "…#13" and "…#14", `signals` with "Output",
+and `metrics` with "overshootPercent", "settlingTime" and "peakAbs".
 
-**Before and after a change.** Run, note the handle, make the change, run again,
-`compare_runs`. Or without saving: run once plain and once with `parameters` overrides.
+- `metrics` are the measures of the `run-and-tune` skill; without them `final`, `min`
+  and `max`. Without `signals`, the first 6 signals of the first run.
+- Each row carries the run's `settings`, so a table over a step-size study explains
+  itself. A failed run is a row with `status: "error"`; a signal a run does not have
+  reads *not recorded in this run*.
+- Measures cover the whole run. For a span, use `measure_signals` per run.
+- `iae`, `ise` and `itae` integrate the signal itself. To rank variants by tracking
+  error, record the error signal with a Scope and tabulate that, or use
+  `compare_signals` per run (below).
 
-**Is the step small enough?** Run with the step and with half of it
-(`run_simulation` with `settings: { "step": … }`), `compare_runs`. If
-`rmsDifferenceOfRange` is not small, the larger step is not accurate.
+A sweep made with `sweep_parameter` is already such a table, and its rows hold the
+handles for further comparison.
 
-**Which solver?** Run with each, `tabulate_runs` for the measures; `get_run` shows
-`solverSteps` and `elapsedMs` for the cost.
+## 4. A signal against a reference
 
-**Model validation.** Give both models Scopes with the same labels, run both,
-`compare_runs` across the two simulations.
+`compare_signals` compares `signalB` with `signalA` (the reference):
 
-## Reporting
+- within one run: an output against its setpoint, a model against a reference model
+  running beside it in the same diagram;
+- across runs, with `runB`: a signal of one run against a signal of another, which may
+  have different names.
 
-Say which run is the baseline, what differed in the inputs, and the size of the effect
-in the user's terms ("settling time fell from 3.1 s to 1.8 s; overshoot rose from 4 % to
-9 %"). A difference smaller than the effect of halving the step is not a finding.
+It returns the same `difference` fields (B minus A) and `errorIntegrals`: `iae`
+(integral of the absolute error), `ise` (of the squared error) and `itae` (of time
+times absolute error, which penalises error that persists). These are the figures by
+which controller variants are usually ranked.
+
+## 5. Delay and gain between two signals
+
+`cross_correlate_signals` (`signalA` the input or reference, `signalB` the response,
+`runB` for a signal of another run):
+
+- `dominantLagS`: the shift at which the two agree best in absolute correlation.
+  Positive: B lags A. `dominantCorrelation` says how well they agree at that shift, and
+  its sign whether B is inverted.
+- `alignedLinearFit`: `gain` and `offset` of B against the shifted A, with `rSquared`
+  and `rmse`. A model that differs from a measurement only by a delay and a scale shows
+  a high `rSquared` here and a poor `rmsDifference` in `compare_signals`.
+- `bestPositiveLagS` is the shift of the most positive correlation and
+  `bestNegativeLagS` that of the most negative one; either may be a negative number.
+- The search covers shifts up to `maxLag` (a quarter of the common span by default, at
+  most about half of it). A delay near that limit, or a signal without features (a
+  constant, a pure ramp), gives no reliable lag: a constant gives `null`.
+
+## 6. Recipes
+
+**What did this change do?** Baseline run, changed run, `compare_runs`. Report the
+changed inputs from `diagramDifferences` and the effect per signal, then the measures
+the user cares about from `tabulate_runs`.
+
+**Which variant is better?** Fix the criterion first (overshoot, settling time,
+tracking error, peak effort). `tabulate_runs` over the variants with those measures;
+check hard limits with `check_requirements` on each. Report the table and name the
+trade-off, not only the winner.
+
+**Is the step small enough?** Run with the step halved (`settings.step`), then
+`compare_runs`. If the largest difference is negligible for the purpose, the larger
+step is adequate. The same test serves for `tolerance`, and for one solver against
+another.
+
+**Does the simplified model match the detailed one?** Run both with the same input,
+`compare_runs` across the two simulations (signals pair by label), and
+`cross_correlate_signals` if a delay is suspected. State over which span they agree.
+
+**Did a refactoring leave the behaviour unchanged?** Pin a run before, run after,
+`compare_runs`: `rmsDifferenceOfRange` at the level of solver noise on every signal,
+and `diff_simulations` against the copy or snapshot kept before it for what changed in
+the diagram.
+
+**Model against a measurement?** Bring the measurement into the diagram as a signal (a
+data-file source block feeding a Scope; see the `files-and-cosimulation` skill), then
+`compare_signals` and `cross_correlate_signals` within one run. Fitting the model's
+parameters to the data is a calibration study: `calibration-and-validation`.
+
+## 7. Reporting
+
+Name both runs by their handles and say what distinguishes them, give the differences
+with units, and say over which span of time they were measured. If the runs differ in
+more than the intended change (`settingsThatDiffer` lists a step size nobody meant to
+change), say so before drawing a conclusion.

@@ -48,7 +48,7 @@ Each uncertain input is a parameter with a `distribution`:
   1.7; read as a hard band it is `uniform` with `plusMinusPercent: 5`. Ask which is
   meant when it matters: the uniform band is the more pessimistic.
 - A parameter with only `min` and `max` is drawn uniformly between them.
-- A solver setting can be an input too (`setting` in place of `block` and `param`).
+- A solver setting can be an input too (`setting` instead of `block` and `param`).
 - An unbounded `normal` can draw values that are not physical (a negative mass): add
   `min` and `max`.
 
@@ -71,7 +71,7 @@ Its `objectives`: one entry with `signal` "Mass position (m)", `metric` "peakAbs
 Its `constraints`: one entry with `signal` "Mass position (m)", `metric` "peakAbs", `op`
 "le" and `limit` 0.15.
 
-What to know about these arguments:
+What to know about them:
 
 - **`preview_design_exploration`** with the same arguments (without `waitSeconds`)
   shows, per input, the range and mean actually drawn (`inputSummary`) and the first

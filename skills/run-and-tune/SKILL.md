@@ -13,7 +13,7 @@ stop there. Save changes, apply a design or approve one only when the user asks.
 `run_simulation` runs a saved simulation (an example included) and answers with a
 summary. The samples stay on the server.
 
-For example, with these arguments:
+For example, a call with:
 
 - `simulationId`: the simulation to run;
 - `parameters`: a list with one entry per value to try, here `block` "Controller",
@@ -72,7 +72,7 @@ Read the summary before anything else: a `min`/`max` far outside what is physica
   answers *HTTP 404: That simulation no longer exists*.
 - `get_run` gives a run's summary again; `get_run_inputs` the settings and the diagram
   it was made with; `get_run_logs` its log (`level: "problems"` for errors and
-  warnings, `search`, `tail`).
+  warnings, `search` for a text, `tail: true` for the last entries).
 
 ## 3. The allowance
 
@@ -97,20 +97,20 @@ each run of a study, and a run that fails.
 `sweep_parameter` runs the simulation once per value and tabulates a measure of each
 signal against the value:
 
-For example, with these arguments:
+For example, a call with:
 
 - `simulationId`, `block` "Controller" and `param` "kp";
 - `from` 1, `to` 9 and `count` 5;
 - the list `signals`, here "Output";
 - the list `metrics`, here "overshootPercent", "settlingTime" and "final".
 
-How the arguments work:
+What holds for a sweep:
 
 - Give the values as `values` (a list of at most 30), or as `from`, `to` and `count` (2
   to 30, evenly spaced; default 5). For a range of several decades list the values
   yourself: `[0.1, 0.3, 1, 3, 10]`.
-- Sweep a solver setting instead with `setting` (`stopTime`, `step` or `tolerance`) in
-  place of `block` and `param`: the direct test of whether the step is small enough.
+- Sweep a solver setting with `setting` (`stopTime`, `step` or `tolerance`) instead of
+  `block` and `param`: the direct test of whether the step is small enough.
 - `parameters` and `settings` hold other values fixed for every run of the sweep.
 - Without `signals` the first 6 recorded signals are measured; without `metrics`,
   `final`, `min` and `max`. Measures cover the whole run.

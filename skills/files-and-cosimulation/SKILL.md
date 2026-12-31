@@ -17,13 +17,13 @@ computer, so a file cannot be brought in through them. What works:
   numbers in a `from_csv` block's `times` and `values`, Modelica and Python code, a
   tyre or track file's text in its code parameter.
 - **A `fileRef` that already exists**: one a run produced (an MCAP recording), or a file
-  the user uploaded in the web application. `register_fmu`, `register_firmware`,
+  the user added in the web application. `register_fmu`, `register_firmware`,
   `inspect_mcap` and `inspect_fem_mesh` take a `fileRef`.
 - **Results come back as numbers**: `get_signal_samples`,
   `list_design_exploration_candidates`.
 - **Generated code comes back as text**: `generate_rust_code` returns the list of files,
   and `showFile` reads one of them.
-- Otherwise ask the user to upload the file in the web application.
+- Otherwise ask the user to add the file in the web application.
 
 A guest session can use the block library, the three Modelica tools, `list_fmus`,
 `get_fmu` and `list_firmware`. It cannot register or delete an FMU or firmware, inspect
@@ -32,7 +32,7 @@ an MCAP file or a mesh, or generate code (*… is not available in a guest sessi
 ## 2. A data file as a signal source
 
 1. The file must be in the account's storage, where it has a `fileRef` (a hash and a
-   size; the same file stored twice has the same reference): the user uploads it in the
+   size; the same file stored twice has the same reference): the user adds it in the
    web application. For a CSV, the text itself can go into `data` instead.
 2. Put the reference into the block's file parameter. `get_block` names the parameter;
    for every data source it is `data`.
@@ -84,11 +84,11 @@ These tools write no files. What a run or a study produced is read as numbers:
 | a file a run produced | `inspect_mcap` with its `fileRef` | an MCAP recording, listed under the run's `otherOutputs` with its `fileRef` |
 
 - The file sinks (`to_csv`, `to_mat`, `to_mdf`, `to_parquet`) record their input like a
-  Scope; the files themselves are produced by the web application's export.
+  Scope; the files themselves are produced by the web application.
 - A whole simulation leaves the account as a package (a `.zip` with the data files and
-  saved subsystems it uses) through the web application's export.
-- When the user needs a file, give the numbers in the answer, or point to the export of
-  the web application.
+  saved subsystems it uses) through the web application.
+- When the user needs a file, give the numbers in the answer, or point to the web
+  application.
 
 ## 4. Modelica
 
@@ -160,7 +160,7 @@ Things to know:
   neither does a parameter or a constant: check with `inspect_modelica` and its
   `unknownProbes` first, so that every wire leaves a port that exists.
 - `inputs` and `outputs` (one name per line) choose the ports and their order
-  outright: `outputs` in place of the declared outputs and the probes, `inputs` among
+  outright: `outputs` instead of the declared outputs and the probes, `inputs` among
   the declared inputs, those left out being held constant. Rarely needed; a name the
   model does not have fails the run.
 - The tools do not read the code, so they assume one input and one output for a
@@ -177,7 +177,8 @@ Things to know:
 
 ## 5. FMUs
 
-An FMU is a model exported from another tool to the FMI standard, as one `.fmu` file.
+An FMU is a model that another tool has written to the FMI standard, as one `.fmu`
+file.
 
 1. **Register it**: `register_fmu` with a `name` and the `fileRef` of an FMU file that
    is already in the account's storage. The answer describes it; `list_fmus` and
@@ -199,14 +200,14 @@ About the block's parameters:
   is set and they are not given, the tools set them to the FMU's default ports
   (`get_fmu`: `inputs`, `outputs`) and report them under `portsSet`, so the block can
   be wired in the same call. Give them yourself to choose among `availableInputs` and
-  `availableOutputs`, or another order: `"outputs": "y\nspeed"`.
+  `availableOutputs`, or another order: `outputs` holding the two lines `y` and `speed`.
 - `mode`: `"Co-Simulation"` (the FMU brings its own solver and is stepped at the
   simulation's step) or `"Model Exchange"` (the simulator's solver integrates its
   states); `fmi3` also has `"Scheduled Execution"`. The FMU must support the mode.
 - `platformSupported` false means the FMU has no binary for the simulator's machine: it
   cannot run there, whatever the settings.
 - `parameters` and `initials` set the FMU's own parameters and start values for this
-  block: `name=value` entries separated by a comma, a semicolon or a new line, or an
+  block: `name = value` entries separated by a comma, a semicolon or a new line, or an
   object (`{ "k": 2.5 }`), with the names `get_fmu` lists. Without them the block runs
   with the values in the file.
 - An unconnected FMU input keeps the FMU's start value.
@@ -287,11 +288,13 @@ full entry and the Scripting example first; for most needs a `python` or `expres
 block is quicker to get right.
 
 **`generate_rust_code`** turns a saved simulation into a self-contained Rust crate: a
-`Model` with `step(&inputs, dt)` and `Inputs` and `Outputs` structures, without
-allocation, for embedding in a controller or a real-time target.
+`Model` whose `step` function takes the inputs and the time step, with `Inputs` and
+`Outputs` structures, without allocation, for embedding in a controller or a real-time
+target.
 
-- Arguments: `simulationId`; `name` of the crate; `solvers` to include besides the
-  simulation's own, Euler and RK4; `showFile` to return one file's text (`src/lib.rs`).
+- It takes `simulationId`; `name` of the crate; `solvers` to include besides the
+  simulation's own, Euler and RK4; `showFile` to return the text of one file, named by
+  its path as `files` lists it.
 - The answer: `crateName`, `files` (path and size), `inputs` and `outputs` (each
   field with the block it came from), `numStates`, `includedBlockCount`,
   `excludedBlocks` (each with the reason) and `warnings`.

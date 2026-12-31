@@ -105,7 +105,7 @@ Its `calibration` object:
 - `mappings`: one entry with `csvColumn` "position" and `modelSignal` "Mass position (m)";
 - `holdoutSessions` with "bench-2", and `holdoutTargetRmse` 0.002.
 
-What to know about these arguments:
+What to know about them:
 
 - **No objectives**: the fit minimizes the combined error by itself. Objectives given
   anyway take over the choice of the recommended run; leave them out.
@@ -215,7 +215,7 @@ a signal and compare inside one run:
 - **`from_csv`** (Time-series source) takes the numbers directly: `times` and `values`
   as lists. Right for a few dozen points.
 - Wire it to a Scope labelled as the measurement (*Measured position*), and, if it is
-  the test's input, also into the model in place of the ideal source.
+  the test's input, also into the model instead of the ideal source.
 
 Then, on one run:
 

@@ -33,17 +33,18 @@ For example: `block` "ctrl", with `params` holding `kp` "Kdc * wn^2 / 100" and `
 - **Grammar**: `+ - * / ^`, parentheses, the constants `pi`, `e`, `tau`, and the
   functions `sin cos tan asin acos atan sinh cosh tanh sqrt abs exp ln log log10 floor
   ceil round min max pow atan2` (`log` is the natural logarithm). Write every product
-  with `*` (`2*zeta*wn`), and put a negated power in parentheses: `-(x^2)`, since `-x^2`
-  squares the negative value. Do not name a variable `pi`, `e` or `tau`: it would
+  with `*` (`2*zeta*wn`), and put a negated power in parentheses, `-(x^2)`: without them
+  the negative value is squared. Do not name a variable `pi`, `e` or `tau`: it would
   replace the constant.
 - **Where**: parameters whose kind is a number. Text parameters (polynomials such as
   `num` and `den`, matrices, tables, code) are not evaluated: a transfer function whose
   coefficients depend on a variable is better built from `gain` and `integrator` blocks,
   or as a `state_space` whose text you rewrite.
 - **`list_simulation_variables`** shows the table and every expression in the diagram:
-  `variables` (each with `value` and `usedBy`, e.g. `"ctrl.kp"`), `parameterExpressions`
-  (`block`, `param`, `expression`, `referencedVariables`, `result.evaluated`) and
-  `undefinedVariables`. Read it before renaming or removing a variable.
+  `variables` (each with `value` and `usedBy`, which names each use as the block's id, a
+  dot and the parameter key), `parameterExpressions` (`block`, `param`, `expression`,
+  `referencedVariables`, `result.evaluated`) and `undefinedVariables`. Read it before
+  renaming or removing a variable.
 - **An undefined name is saved, not refused**: the answer's `check` then carries an
   error (`unknown variable "…"`) and the simulation will not run until the variable is
   defined or the expression corrected. Read `check` after every change.
